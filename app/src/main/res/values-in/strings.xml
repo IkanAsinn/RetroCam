@@ -43,8 +43,8 @@
     <string name="cd_switch_camera">Ganti kamera depan atau belakang</string>
     <string name="cd_saving">Menyimpan foto</string>
     <string name="settings_title">Pengaturan</string>
-    <string name="settings_shutter_sound">Suara shutter</string>
-    <string name="settings_shutter_sound_desc">Bunyi klik saat memotret</string>
+    <string name="settings_shutter_sound">Suara kamera</string>
+    <string name="settings_shutter_sound_desc">Bunyi klik, lalu suara kamera memproses foto</string>
     <string name="settings_date_format">Format cap tanggal</string>
     <string name="settings_date_format_hint">Nyalakan cap tanggal dengan tombol TANGGAL.</string>
     <string name="format_yy_mm_dd">\'YY MM DD</string>

@@ -54,8 +54,8 @@
 
     <!-- Settings sheet -->
     <string name="settings_title">Settings</string>
-    <string name="settings_shutter_sound">Shutter sound</string>
-    <string name="settings_shutter_sound_desc">Click sound when you take a photo</string>
+    <string name="settings_shutter_sound">Camera sound</string>
+    <string name="settings_shutter_sound_desc">The click, then the camera winding on</string>
     <string name="settings_date_format">Date stamp format</string>
     <string name="settings_date_format_hint">Turn the date stamp on with the DATE key.</string>
     <string name="format_yy_mm_dd">\'YY MM DD</string>

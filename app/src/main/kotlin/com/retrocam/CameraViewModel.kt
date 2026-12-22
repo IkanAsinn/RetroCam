@@ -23,6 +23,7 @@ import com.retrocam.filmengine.PhotoRatio
 import com.retrocam.filmengine.FilmCameraEffect
 import com.retrocam.filmengine.Highlight
 import com.retrocam.logic.CaptureWait
+import com.retrocam.logic.WindSound
 import com.retrocam.logic.Countdown
 import com.retrocam.logic.LensMapping
 import com.retrocam.logic.ShutterGate
@@ -43,6 +44,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -124,6 +126,7 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
 
     private val gate = ShutterGate()
     private val captureWait = CaptureWait()
+    private var windJob: Job? = null
     private var countdownJob: Job? = null
     private var pinchBase: Float? = null
 
@@ -150,6 +153,11 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
         observeOrientation()
         observeCameraSettings()
         observePreviewParams()
+        viewModelScope.launch {
+            combine(_profiles, _settings) { list, s ->
+                (list.firstOrNull { it.id == s.cameraId } ?: list.firstOrNull())?.takeIf { s.shutterSound }?.let(WindSound::of)
+            }.distinctUntilChanged().collect { if (it != null) container.shutterFeedback.prepare(it) }
+        }
         // Thumbnail = newest RetroCam photo; reloads after every capture and every delete in the gallery.
         viewModelScope.launch { container.photoLibrary.changes.collect { refreshThumbnail() } }
     }
@@ -465,6 +473,15 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
         val flashOn = !screenFlash && settings.flash == FlashMode.ON && camera.hasFlashUnit // unit flash: brief white blink
         val bright = highlight.value
         container.shutterFeedback.click(settings.shutterSound)
+        container.shutterFeedback.stopWind()
+        windJob?.cancel()
+        if (settings.shutterSound) {
+            windJob = viewModelScope.launch {
+                val wind = WindSound.of(profile)
+                delay(wind.delayMs)
+                container.shutterFeedback.wind(wind)
+            }
+        }
         val job = ++printId
         if (settings.captureAnimation) {
             events.trySend(UiEvent.Shutter)
@@ -482,6 +499,8 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
             } catch (t: Throwable) {
                 Log.e(TAG, "capture failed", t)
                 gate.captureFailed()
+                windJob?.cancel()
+                container.shutterFeedback.stopWind() // nothing was exposed, so nothing winds on
                 printDone(job)
                 message(R.string.msg_capture_failed)
                 return@launch
