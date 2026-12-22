@@ -465,7 +465,6 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
             val turned = uiRotationDegrees.value
             _print.value = PrintJob(job, profile, portrait = (turned / 90f).roundToInt() % 2 == 0, degrees = turned)
         }
-        update { it.copy(shotCount = it.shotCount + 1) }
         if (flashOn) events.trySend(UiEvent.ScreenFlash)
 
         viewModelScope.launch {
@@ -482,6 +481,7 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
                 return@launch
             }
             gate.captureFinished()
+            update { it.copy(shotCount = it.shotCount + 1) } // only an exposed frame moves the counter
             publishSaving()
             if (!flashOn && !screenFlash && frame.flashFired) events.trySend(UiEvent.ScreenFlash) // Auto flash decided to fire
 
@@ -502,6 +502,7 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
                 } catch (t: Throwable) {
                     Log.e(TAG, "save failed", t)
                     printDone(job)
+                    update { it.copy(shotCount = (it.shotCount - 1).coerceAtLeast(0)) }
                     message(R.string.msg_save_failed)
                 } finally {
                     withContext(NonCancellable + Dispatchers.Main) {

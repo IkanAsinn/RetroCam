@@ -2,6 +2,7 @@
   "id": "mono_snap",
   "name": "Mono Snap",
   "family": "DISPOSABLE",
+  "monochrome": true,
   "release": "1.0",
   "exposureEv": -0.1,
   "blackLift": 0.03,
@@ -17,7 +18,7 @@
   },
   "halation": {
     "strength": 0.05,
-    "tint": "#FFD0B0"
+    "tint": "#FFFFFF"
   },
   "chromaticAberration": 0.54,
   "edgeSoftness": 0.15,

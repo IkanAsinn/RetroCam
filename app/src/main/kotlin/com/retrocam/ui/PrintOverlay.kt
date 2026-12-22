@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -56,7 +57,7 @@ import kotlin.math.roundToInt
 /**
  * The photo leaves the camera: paper slides up out of the slot below the finder ([slot], in root pixels), the picture
  * develops on it as soon as the film pipeline delivers it, then the print drops into the tray ([tray]). It never blocks
- * the shutter: a new [job] simply replaces the old print, and only the print itself takes a tap ([onOpen]).
+ * the shutter: a new [job] simply replaces the old print, and only a finished print lying still takes a tap ([onOpen]).
  */
 @Composable
 fun PrintOverlay(job: PrintJob, slot: Rect, tray: Rect, aspect: Float, onOpen: () -> Unit, onDone: () -> Unit) {
@@ -70,6 +71,7 @@ private fun Print(job: PrintJob, slot: Rect, tray: Rect, plannedAspect: Float, o
     val eject = remember { Animatable(0f) }
     val develop = remember { Animatable(0f) }
     val fly = remember { Animatable(0f) }
+    val atRest by remember { derivedStateOf { eject.value == 1f && fly.value == 0f } }
     val current by rememberUpdatedState(job)
     val done by rememberUpdatedState(onDone)
 
@@ -133,7 +135,15 @@ private fun Print(job: PrintJob, slot: Rect, tray: Rect, plannedAspect: Float, o
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(3.dp)
                 }
                 .size(with(density) { geometry.width.toDp() }, with(density) { geometry.height.toDp() })
-                .clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClick = onOpen)
+                // No clickable at all while the paper is inside the camera or flying: it would sit invisibly over the keys.
+                // Nor before the picture is there: opening the gallery releases the camera, which would abort the capture.
+                .then(
+                    if (atRest && job.picture != null) {
+                        Modifier.clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClick = onOpen)
+                    } else {
+                        Modifier
+                    },
+                )
                 .semantics {
                     contentDescription = label
                     if (job.picture == null) stateDescription = developing

@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.location.Location
 import android.net.Uri
 import android.util.Log
+import kotlinx.coroutines.CancellationException
 import com.retrocam.camera.CapturedFrame
 import com.retrocam.camera.PhotoSaver
 import com.retrocam.data.Settings
@@ -116,7 +117,9 @@ class CapturePipeline(
             if (onPreview != null) {
                 try {
                     onPreview(PrintPreview.of(finished, format))
-                } catch (e: Exception) {
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Throwable) { // also OutOfMemoryError
                     Log.w(TAG, "no print preview", e) // cosmetic: the photo itself must still be saved
                 }
             }

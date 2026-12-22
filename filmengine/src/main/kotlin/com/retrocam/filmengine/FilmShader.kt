@@ -77,7 +77,8 @@ uniform mat4 uTexMat;
 uniform float uTopDown;
 uniform vec2 uRes;            // full output size in px
 uniform float uScale;         // min(w,h) / 1080
-uniform int uSeed;
+uniform int uSeed;       // grain, tape and sensor noise: changes every preview frame
+uniform int uShotSeed;   // leaks and dust: fixed for the whole preview / shot
 
 uniform float uExposureMul;   // 2^EV
 uniform float uBlackLift;
@@ -240,7 +241,7 @@ vec3 leakLayer(vec2 p, vec2 asp) {
     float edge = dot(asp * 0.5, abs(dir));
     float t = edge - dot(p, dir);        // 0 at the edge the light enters from, growing inward
     float along = dot(p, perp) - (uLeak.z - 0.5) * 0.7;
-    uint seed = uint(uSeed) + 977u;
+    uint seed = uint(uShotSeed) + 977u;
     // Uneven, streaky density: the light creeps between film layers.
     float n = noise3(p * 2.6 + 40.0, seed).x * 0.6 + noise3(p * 6.5 + 80.0, seed).y * 0.25;
     float streak = noise3(vec2(dot(p, perp) * 9.0, 7.0), seed).z;
@@ -321,7 +322,7 @@ vec3 digital(vec2 uv) {
 
 // ---- dust on the negative (light), dirt in the gate (dark), hairs and running scratches ----
 float dust(vec2 pix) {
-    uint seed = uint(uSeed) + 211u;
+    uint seed = uint(uShotSeed) + 211u;
     float acc = 0.0;
     vec2 q = pix / (64.0 * uScale);
     vec2 cell = floor(q);
@@ -463,7 +464,12 @@ void main() {
         // Where the picture is already burnt out the scatter adds nothing visible.
         float own = smoothstep(0.7, 1.0, dot(c, LUMA));
         vec3 glow = uHalTint * (hal / max(hw, 1e-5) * uHalStrength * ${FilmMath.HAL_GAIN} * (1.0 - 0.75 * own));
-        glow += blo / max(blw, 1e-5) * (uBloom * ${FilmMath.BLOOM_GAIN});
+        // The film sees this light too: grade its colour, so it is grey on black-and-white film and red on redscale.
+        blo /= max(blw, 1e-5);
+        float peak = max(blo.r, max(blo.g, blo.b));
+        if (peak > 1e-4) {
+            glow += texture(uLut, (blo / peak * (uLutSize - 1.0) + 0.5) / uLutSize).rgb * (peak * uBloom * ${FilmMath.BLOOM_GAIN});
+        }
         c = 1.0 - (1.0 - c) * (1.0 - clamp(glow, 0.0, 1.0));
     }
 

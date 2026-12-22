@@ -10,7 +10,7 @@ import kotlin.math.pow
  * (`tools/render`) dumps exactly the same numbers from a JVM test.
  *
  * Not included (set by the caller, depend on the draw rather than the look): `uQuadRect`,
- * `uTopDown`, `uTexMat`, `uScene`, `uLut`, and the int uniform `uSeed`.
+ * `uTopDown`, `uTexMat`, `uScene`, `uLut`, and the int uniforms `uSeed` (per frame) and `uShotSeed` (per shot).
  */
 object FilmUniforms {
     /** Uniform name -> 1..4 floats, in insertion order. */

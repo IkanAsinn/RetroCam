@@ -2,6 +2,7 @@
   "id": "plate_1900",
   "name": "Plate 1900",
   "family": "BLACK_AND_WHITE",
+  "monochrome": true,
   "release": "1.0",
   "exposureEv": 0.0,
   "blackLift": 0.0,

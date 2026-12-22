@@ -197,6 +197,21 @@ class ProfileAssetsTest {
         }
     }
 
+    /** On monochrome film every colour lands on the tones that greys produce; colour films leave that line. */
+    @Test fun monochromeFlagMatchesTheLut() {
+        for (p in profiles) {
+            val img = readLut(p.id)
+            val greys = (0..32).map { rgbAt(img, it, it, it) }
+            val colours = listOf(32 to 0 to 0, 0 to 32 to 0, 0 to 0 to 32, 32 to 32 to 0, 0 to 32 to 32, 32 to 0 to 32)
+            val off = colours.maxOf { (rg, b) ->
+                val c = rgbAt(img, rg.first, rg.second, b)
+                greys.minOf { g -> (0..2).maxOf { abs(c[it] - g[it]) } }
+            }
+            assertEquals("${p.id}: distance from the grey line $off", p.monochrome, off <= 8)
+            if (p.monochrome) assertEquals("${p.id}: halation would colour the picture", "#FFFFFF", p.halation.tint)
+        }
+    }
+
     @Test fun lutsAreDistinctFromEachOther() {
         val imgs = profiles.associate { it.id to readLut(it.id) }
         val ids = imgs.keys.toList()

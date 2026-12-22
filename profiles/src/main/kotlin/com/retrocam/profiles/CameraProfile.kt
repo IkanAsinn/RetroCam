@@ -29,6 +29,7 @@ data class CameraProfile(
     val video: VideoSpec? = null,          // analogue / DV tape cameras
     val digital: DigitalSpec? = null,      // early digital cameras
     val lens: Map<LensKind, LensScale> = emptyMap(),
+    val monochrome: Boolean = false,       // black-and-white film: grain has no colour
     val card: CardSpec,
 )
 

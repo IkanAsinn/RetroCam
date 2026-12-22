@@ -2,6 +2,7 @@
   "id": "silver_100",
   "name": "Silver 100",
   "family": "BLACK_AND_WHITE",
+  "monochrome": true,
   "release": "1.0",
   "exposureEv": 0.0,
   "blackLift": 0.02,

@@ -2,6 +2,7 @@
   "id": "grit_400",
   "name": "Grit 400",
   "family": "BLACK_AND_WHITE",
+  "monochrome": true,
   "release": "1.0",
   "exposureEv": -0.1,
   "blackLift": 0.0,
@@ -17,7 +18,7 @@
   },
   "halation": {
     "strength": 0.1,
-    "tint": "#FFD8C0"
+    "tint": "#FFFFFF"
   },
   "chromaticAberration": 0.45,
   "edgeSoftness": 0.1,
