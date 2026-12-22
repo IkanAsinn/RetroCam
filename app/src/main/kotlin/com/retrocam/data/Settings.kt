@@ -21,6 +21,7 @@ data class Settings(
     val grain: GrainLevel = GrainLevel.NORMAL,
     val flare: FlareMode = FlareMode.AUTO,
     val leaks: LeakMode = LeakMode.OFF,
+    val dust: Boolean = true,                  // specks and scratches in the photo, on cameras that have them
     val dateStamp: Boolean = false,            // PRD hard rule: off by default
     val dateFormat: DateStampFormat = DateStampFormat.YY_MM_DD,
     val timer: TimerSetting = TimerSetting.OFF,
@@ -38,7 +39,7 @@ data class Settings(
     /** Number of the next frame on the current 36-exposure roll, 1..36. */
     val frameNumber: Int get() = shotCount.mod(ROLL_LENGTH) + 1
 
-    val toggles: EffectToggles get() = EffectToggles(grain, flare, leaks)
+    val toggles: EffectToggles get() = EffectToggles(grain, flare, leaks, dust)
 
     /** Strength percent (0..100) for [profileId]; 100 when never changed. */
     fun strengthFor(profileId: String?): Int =

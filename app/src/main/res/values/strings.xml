@@ -54,8 +54,8 @@
 
     <!-- Settings sheet -->
     <string name="settings_title">Settings</string>
-    <string name="settings_shutter_sound">Shutter sound</string>
-    <string name="settings_shutter_sound_desc">Click sound when you take a photo</string>
+    <string name="settings_shutter_sound">Camera sound</string>
+    <string name="settings_shutter_sound_desc">The click, then the print coming out</string>
     <string name="settings_date_format">Date stamp format</string>
     <string name="settings_date_format_hint">Turn the date stamp on with the DATE key.</string>
     <string name="format_yy_mm_dd">\'YY MM DD</string>
@@ -151,12 +151,15 @@
     <string name="key_menu">MENU</string>
     <string name="key_flip">FLIP</string>
     <string name="key_cameras">CAMERAS</string>
-    <string name="desc_fx">Effects: grain, flare, light leaks and strength</string>
+    <string name="desc_fx">Effects: grain, flare, light leaks, dust and strength</string>
     <string name="desc_cameras">Choose a camera</string>
     <string name="cd_lcd">%1$s, photo ratio %2$s, frame counter %3$s. Tap to choose a camera.</string>
     <string name="fx_grain">GRAIN</string>
     <string name="fx_flare">FLARE</string>
     <string name="fx_leaks">LEAKS</string>
+    <string name="fx_dust">DUST</string>
+    <string name="fx_dust_none">None on this camera</string>
+    <string name="badge_in_photo">IN PHOTO</string>
     <string name="badge_off">OFF</string>
     <string name="shelf_title">Camera shelf</string>
     <string name="shelf_hint">%1$d cameras. Tap one to load it.</string>

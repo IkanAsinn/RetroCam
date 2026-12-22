@@ -271,4 +271,11 @@ class ParamsMapperTest {
     @Test fun frameFormatPassesThroughProfile() {
         assertEquals(FrameFormat.HALF_FRAME, p("half_frame").frame)
     }
+
+    @Test fun dustFollowsTheCameraUnlessSwitchedOff() {
+        val plate = p("plate_1900")
+        assertEquals(plate.dust, map(plate, normal).dust, 0f)
+        assertEquals(0f, map(plate, normal.copy(dust = false)).dust, 0f)
+        assertEquals(0f, map(p("pop_simple"), normal).dust, 0f)
+    }
 }

@@ -43,8 +43,8 @@
     <string name="cd_switch_camera">Ganti kamera depan atau belakang</string>
     <string name="cd_saving">Menyimpan foto</string>
     <string name="settings_title">Pengaturan</string>
-    <string name="settings_shutter_sound">Suara shutter</string>
-    <string name="settings_shutter_sound_desc">Bunyi klik saat memotret</string>
+    <string name="settings_shutter_sound">Suara kamera</string>
+    <string name="settings_shutter_sound_desc">Bunyi klik, lalu suara foto keluar</string>
     <string name="settings_date_format">Format cap tanggal</string>
     <string name="settings_date_format_hint">Nyalakan cap tanggal dengan tombol TANGGAL.</string>
     <string name="format_yy_mm_dd">\'YY MM DD</string>
@@ -124,12 +124,15 @@
     <string name="key_menu">MENU</string>
     <string name="key_flip">BALIK</string>
     <string name="key_cameras">KAMERA</string>
-    <string name="desc_fx">Efek: grain, flare, bocor cahaya, dan kekuatan</string>
+    <string name="desc_fx">Efek: grain, flare, bocor cahaya, debu, dan kekuatan</string>
     <string name="desc_cameras">Pilih kamera</string>
     <string name="cd_lcd">%1$s, rasio foto %2$s, penghitung %3$s. Ketuk untuk memilih kamera.</string>
     <string name="fx_grain">GRAIN</string>
     <string name="fx_flare">FLARE</string>
     <string name="fx_leaks">BOCOR</string>
+    <string name="fx_dust">DEBU</string>
+    <string name="fx_dust_none">Kamera ini tanpa debu</string>
+    <string name="badge_in_photo">DI FOTO</string>
     <string name="badge_off">MATI</string>
     <string name="shelf_title">Rak kamera</string>
     <string name="shelf_hint">%1$d kamera. Ketuk untuk memakainya.</string>

@@ -2,8 +2,10 @@ package com.retrocam.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,6 +39,8 @@ fun EffectsPanel(
     onGrain: (GrainLevel) -> Unit,
     onFlare: (FlareMode) -> Unit,
     onLeaks: (LeakMode) -> Unit,
+    hasDust: Boolean,
+    onDust: (Boolean) -> Unit,
     onStrength: (Int) -> Unit,
     onInteraction: () -> Unit,
     modifier: Modifier = Modifier,
@@ -62,14 +66,27 @@ fun EffectsPanel(
                 stringResource(R.string.fx_leaks), listOf(off, stringResource(R.string.badge_subtle), stringResource(R.string.badge_strong)),
                 LeakMode.entries.indexOf(toggles.leaks),
             ) { onLeaks(LeakMode.entries[it]); onInteraction() }
+            if (hasDust) {
+                // The finder stays clean, so the key says where the dust goes.
+                EffectRow(stringResource(R.string.fx_dust), listOf(off, stringResource(R.string.badge_in_photo)), if (toggles.dust) 1 else 0) {
+                    onDust(it == 1)
+                    onInteraction()
+                }
+            } else {
+                Row(Modifier.weight(1f, fill = false).height(44.dp), verticalAlignment = Alignment.CenterVertically) {
+                    EngravedText(stringResource(R.string.fx_dust), Modifier.width(60.dp), size = 12.sp)
+                    EngravedText(stringResource(R.string.fx_dust_none), size = 12.sp)
+                }
+            }
             StrengthRow(strengthPercent, onStrength, onInteraction)
         }
     }
 }
 
 @Composable
-private fun EffectRow(label: String, options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
-    Row(Modifier.semantics { contentDescription = label }, verticalAlignment = Alignment.CenterVertically) {
+private fun ColumnScope.EffectRow(label: String, options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+    // Weighted, so on a short screen the rows shrink together instead of squeezing out the last one.
+    Row(Modifier.weight(1f, fill = false).semantics { contentDescription = label }, verticalAlignment = Alignment.CenterVertically) {
         EngravedText(label, Modifier.width(60.dp), size = 12.sp)
         Selector(options, selected, onSelect, Modifier.weight(1f))
     }

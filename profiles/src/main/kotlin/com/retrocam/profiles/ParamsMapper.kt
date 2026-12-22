@@ -78,7 +78,7 @@ object ParamsMapper {
             leak = leakLook(profile, toggles.leaks, seed),
             bloom = profile.bloom.coerceIn(0f, 1f),
             monochrome = profile.monochrome,
-            dust = profile.dust.coerceIn(0f, 1f),
+            dust = if (toggles.dust) profile.dust.coerceIn(0f, 1f) else 0f,
             video = profile.video?.let {
                 VideoLook(
                     chromaBleedPx = it.chromaBleed.coerceIn(0f, 30f),

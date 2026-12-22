@@ -338,6 +338,8 @@ fun CameraScreen(
                             onGrain = viewModel::setGrain,
                             onFlare = viewModel::setFlare,
                             onLeaks = viewModel::setLeaks,
+                            hasDust = (state.selected?.dust ?: 0f) > 0f,
+                            onDust = viewModel::setDust,
                             onStrength = viewModel::setStrength,
                             onInteraction = { overlayTouch++ },
                             modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 6.dp, vertical = 4.dp),

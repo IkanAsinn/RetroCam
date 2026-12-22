@@ -23,6 +23,7 @@ private object Keys {
     val grain = stringPreferencesKey("grain")
     val flare = stringPreferencesKey("flare")
     val leaks = stringPreferencesKey("leaks")
+    val dust = booleanPreferencesKey("dust")
     val dateStamp = booleanPreferencesKey("date_stamp")
     val dateFormat = stringPreferencesKey("date_format")
     val timer = stringPreferencesKey("timer")
@@ -55,6 +56,7 @@ fun Preferences.toSettings(): Settings {
         grain = enumOr(Keys.grain, d.grain),
         flare = enumOr(Keys.flare, d.flare),
         leaks = enumOr(Keys.leaks, d.leaks),
+        dust = this[Keys.dust] ?: d.dust,
         dateStamp = this[Keys.dateStamp] ?: d.dateStamp,
         dateFormat = enumOr(Keys.dateFormat, d.dateFormat),
         timer = enumOr(Keys.timer, d.timer),
@@ -79,6 +81,7 @@ fun MutablePreferences.writeSettings(s: Settings) {
     this[Keys.grain] = s.grain.name
     this[Keys.flare] = s.flare.name
     this[Keys.leaks] = s.leaks.name
+    this[Keys.dust] = s.dust
     this[Keys.dateStamp] = s.dateStamp
     this[Keys.dateFormat] = s.dateFormat.name
     this[Keys.timer] = s.timer.name

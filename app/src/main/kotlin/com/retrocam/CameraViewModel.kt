@@ -150,6 +150,9 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
         observeOrientation()
         observeCameraSettings()
         observePreviewParams()
+        viewModelScope.launch {
+            _settings.map { it.shutterSound }.distinctUntilChanged().collect { if (it) container.shutterFeedback.prepare() }
+        }
         // Thumbnail = newest RetroCam photo; reloads after every capture and every delete in the gallery.
         viewModelScope.launch { container.photoLibrary.changes.collect { refreshThumbnail() } }
     }
@@ -270,7 +273,7 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
                     val lut = container.profileRepository.lut(input.profile.id)
                     val params = ParamsMapper.toFilmParams(
                         profile = input.profile,
-                        toggles = input.toggles,
+                        toggles = input.toggles.copy(dust = false), // sits on the negative; in the finder it looks like dead pixels
                         lens = input.lens,
                         flashActive = false, // a real camera never shows its flash in the viewfinder
                         seed = PREVIEW_SEED,
@@ -324,6 +327,7 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
     fun setGrain(level: GrainLevel) = update { it.copy(grain = level) }
     fun setFlare(mode: FlareMode) = update { it.copy(flare = mode) }
     fun setLeaks(mode: LeakMode) = update { it.copy(leaks = mode) }
+    fun setDust(on: Boolean) = update { it.copy(dust = on) }
     fun toggleDateStamp() = update { it.copy(dateStamp = !it.dateStamp) }
     fun cycleTimer() = update { it.copy(timer = it.timer.cycleNext()) }
     fun setShutterSound(on: Boolean) = update { it.copy(shutterSound = on) }
@@ -464,6 +468,7 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
         val flashOn = !screenFlash && settings.flash == FlashMode.ON && camera.hasFlashUnit // unit flash: brief white blink
         val bright = highlight.value
         container.shutterFeedback.click(settings.shutterSound)
+        if (settings.shutterSound) container.shutterFeedback.eject() else container.shutterFeedback.stopEject()
         val job = ++printId
         if (settings.captureAnimation) {
             events.trySend(UiEvent.Shutter)
@@ -481,6 +486,7 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
             } catch (t: Throwable) {
                 Log.e(TAG, "capture failed", t)
                 gate.captureFailed()
+                container.shutterFeedback.stopEject() // no photo, no print
                 printDone(job)
                 message(R.string.msg_capture_failed)
                 return@launch

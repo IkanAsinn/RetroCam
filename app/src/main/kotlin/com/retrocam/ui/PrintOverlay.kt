@@ -78,7 +78,7 @@ private fun Print(job: PrintJob, slot: Rect, tray: Rect, plannedAspect: Float, o
     LaunchedEffect(Unit) {
         delay(if (kind == PrintKind.SCREEN) 60 else 220) // let the shutter open first
         when (kind) {
-            PrintKind.INSTANT -> eject.animateTo(1f, tween(950, easing = LinearEasing)) // motor rollers: steady speed
+            PrintKind.INSTANT -> eject.animateTo(1f, tween(1500, easing = LinearEasing)) // steady rollers; stops with the motor of print_eject.ogg
             PrintKind.FILM -> eject.animateTo(1f, tween(480, easing = FastOutSlowInEasing))
             PrintKind.SCREEN -> eject.animateTo(1f, tween(160))
         }
