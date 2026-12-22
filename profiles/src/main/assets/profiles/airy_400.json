@@ -8,7 +8,7 @@
   "contrast": 0.85,
   "saturation": 0.9,
   "grain": {
-    "amount": 0.25,
+    "amount": 0.22,
     "size": 1.2
   },
   "vignette": {
@@ -56,8 +56,10 @@
     }
   },
   "card": {
-    "body": "COMPACT",
+    "body": "RANGEFINDER",
     "bodyColor": "#CFE8E0",
-    "accentColor": "#F3B6C0"
-  }
+    "accentColor": "#F3B6C0",
+    "material": "LEATHER"
+  },
+  "bloom": 0.25
 }

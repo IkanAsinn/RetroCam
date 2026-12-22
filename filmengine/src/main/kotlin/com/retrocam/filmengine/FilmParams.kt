@@ -18,6 +18,11 @@ data class FilmParams(
     val relight: RelightLook? = null,      // film flash (capture only; the preview never sets it); null = off
     val flare: FlareLook? = null,          // null = no flare
     val leak: LeakLook? = null,            // null = no light leak
+    val bloom: Float = 0f,                 // 0..1 soft glow of a cheap / diffusing lens around bright areas
+    val grainChroma: Float = 1f,           // independence of the colour layers' grain; 0 for black-and-white film
+    val video: VideoLook? = null,          // analogue tape signal chain; null = off
+    val digital: DigitalLook? = null,      // early digital sensor + JPEG; null = off
+    val dust: Float = 0f,                  // 0..1 specks, hairs and scratches
     val colorShift: Rgb = Rgb(0f, 0f, 0f), // per-shot random cast, added after LUT (-0.1..0.1)
     val seed: Int = 0,                     // per-shot random seed: grain pattern, leak position, flare
     val strength: Float = 1f,              // 0..1 filter strength: mix(unprocessed input, film result, strength); 1 = full look
@@ -43,4 +48,24 @@ data class FlareLook(val style: FlareStyle, val strength: Float, val centerX: Fl
 
 enum class FlareStyle { WARM, RAINBOW }
 
-data class LeakLook(val tint: Rgb, val strength: Float, val angle: Float, val offset: Float)
+/** [shape]: 0 soft blob from an edge, 1 long burn along an edge, 2 two burns (the end of a roll). */
+data class LeakLook(val tint: Rgb, val strength: Float, val angle: Float, val offset: Float, val shape: Int = 0)
+
+/**
+ * Analogue tape: luma keeps ~240 lines, chroma only ~40, so colour smears sideways far more than detail.
+ * Lengths in px at [FilmParams.REFERENCE_SHORT_EDGE].
+ */
+data class VideoLook(
+    val chromaBleedPx: Float,   // horizontal colour smear
+    val lumaSoftPx: Float,      // horizontal detail loss (with the recorder's edge ringing)
+    val scanlines: Float,       // 0..1
+    val tapeNoise: Float,       // 0..1: line jitter, dropouts and head-switching at the bottom
+)
+
+/** Early digital camera: small sensor, hard sharpening, coarse JPEG. */
+data class DigitalLook(
+    val pixelPx: Float,         // size of one sensor pixel at the reference size (1 = no visible loss)
+    val sharpen: Float,         // 0..1 in-camera sharpening halo
+    val chromaNoise: Float,     // 0..1 blotchy colour noise in the shadows
+    val blocking: Float,        // 0..1 8x8 JPEG chroma blocks
+)

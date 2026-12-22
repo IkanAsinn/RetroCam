@@ -2,14 +2,14 @@
   "id": "half_frame",
   "name": "Half Frame",
   "family": "TOY",
-  "release": "1.1",
+  "release": "1.0",
   "exposureEv": 0.0,
   "blackLift": 0.04,
   "contrast": 1.05,
   "saturation": 0.95,
   "grain": {
     "amount": 0.45,
-    "size": 1.6
+    "size": 1.5
   },
   "vignette": {
     "strength": 0.18,
@@ -56,8 +56,10 @@
     }
   },
   "card": {
-    "body": "COMPACT",
+    "body": "RANGEFINDER",
     "bodyColor": "#C9A27A",
-    "accentColor": "#2B2733"
-  }
+    "accentColor": "#2B2733",
+    "material": "LEATHER"
+  },
+  "dust": 0.08
 }

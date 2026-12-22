@@ -1,7 +1,10 @@
 package com.retrocam.ui
 
+import com.retrocam.ui.skin.HousingSlider
+import com.retrocam.ui.skin.PanelSurface
+import com.retrocam.ui.skin.housing
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
@@ -20,8 +23,6 @@ import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,7 +32,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
@@ -92,7 +92,9 @@ fun ExposureRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(14.dp))
+            .shadow(12.dp, RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(12.dp))
+            .housing(PanelSurface)
             .heightIn(min = 44.dp)
             .padding(horizontal = 10.dp)
             .testTag("exposure_row")
@@ -128,7 +130,7 @@ fun ExposureRow(
                 modifier = Modifier.uiRotate(rotation),
             )
         }
-        Slider(
+        HousingSlider(
             value = index.toFloat(),
             onValueChange = {
                 val snapped = ExposureLogic.snapIndex(it, info)
@@ -138,16 +140,9 @@ fun ExposureRow(
                 }
                 onInteraction()
             },
-            valueRange = info.minIndex.toFloat()..info.maxIndex.toFloat(),
+            range = info.minIndex.toFloat()..info.maxIndex.toFloat(),
             steps = ExposureLogic.sliderSteps(info),
-            interactionSource = interaction,
-            colors = SliderDefaults.colors(
-                thumbColor = RetroColors.Orange,
-                activeTrackColor = RetroColors.Orange,
-                inactiveTrackColor = Color.White.copy(alpha = 0.22f),
-                activeTickColor = Color.Transparent,
-                inactiveTickColor = Color.Transparent,
-            ),
+            interaction = interaction,
             modifier = Modifier
                 .weight(1f)
                 .testTag("exposure_slider")

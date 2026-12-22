@@ -31,8 +31,13 @@ data class Settings(
     val frameOption: Boolean = true,           // white border for instant types
     val ratio: PhotoRatio = PhotoRatio.R4_3,   // applies to FULL-format cameras only; remembered for fixed-format ones
     val mirrorFront: Boolean = false,          // save front-camera photos mirrored like the viewfinder
+    val captureAnimation: Boolean = true,      // shutter blades and the print after a photo
+    val shotCount: Int = 0,                    // photos taken so far; drives the frame counter
     val strengthPercent: Map<String, Int> = emptyMap(), // profile id -> filter strength percent; missing = 100
 ) {
+    /** Number of the next frame on the current 36-exposure roll, 1..36. */
+    val frameNumber: Int get() = shotCount.mod(ROLL_LENGTH) + 1
+
     val toggles: EffectToggles get() = EffectToggles(grain, flare, leaks)
 
     /** Strength percent (0..100) for [profileId]; 100 when never changed. */
@@ -47,7 +52,9 @@ data class Settings(
     }
 }
 
-/** Next value in declaration order, wrapping around. This is the tap-to-cycle order of every top-bar toggle. */
+const val ROLL_LENGTH = 36
+
+/** Next value in declaration order, wrapping around. This is the tap-to-cycle order of every cycling key. */
 inline fun <reified E : Enum<E>> E.cycleNext(): E {
     val all = enumValues<E>()
     return all[(ordinal + 1) % all.size]

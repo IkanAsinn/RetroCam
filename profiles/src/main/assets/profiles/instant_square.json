@@ -8,8 +8,8 @@
   "contrast": 1.08,
   "saturation": 1.04,
   "grain": {
-    "amount": 0.2,
-    "size": 1.1
+    "amount": 0.14,
+    "size": 1.2
   },
   "vignette": {
     "strength": 0.15,
@@ -59,6 +59,8 @@
   "card": {
     "body": "INSTANT",
     "bodyColor": "#F0E6D0",
-    "accentColor": "#F2B544"
-  }
+    "accentColor": "#F2B544",
+    "material": "SOFT"
+  },
+  "bloom": 0.14
 }

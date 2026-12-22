@@ -8,16 +8,16 @@
   "contrast": 1.1,
   "saturation": 1.0,
   "grain": {
-    "amount": 0.6,
-    "size": 1.9
+    "amount": 0.5,
+    "size": 1.6
   },
   "vignette": {
     "strength": 0.24,
     "softness": 0.7
   },
   "halation": {
-    "strength": 0.85,
-    "tint": "#FF2A12"
+    "strength": 0.9,
+    "tint": "#FF3512"
   },
   "chromaticAberration": 0.54,
   "edgeSoftness": 0.15,
@@ -56,8 +56,10 @@
     }
   },
   "card": {
-    "body": "COMPACT",
+    "body": "SLR",
     "bodyColor": "#1F3B4D",
-    "accentColor": "#E8483A"
-  }
+    "accentColor": "#E8483A",
+    "material": "PEBBLE"
+  },
+  "bloom": 0.2
 }

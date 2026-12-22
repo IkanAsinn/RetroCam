@@ -1,5 +1,8 @@
 package com.retrocam.ui.theme
 
+import androidx.compose.material3.Typography
+import androidx.compose.ui.text.TextStyle
+import com.retrocam.ui.skin.Fonts
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
@@ -24,8 +27,17 @@ private val RetroDarkColorScheme = darkColorScheme(
     onSurface = RetroColors.Cream,
 )
 
+private val RetroTypography = Typography().run {
+    fun TextStyle.barlow() = copy(fontFamily = Fonts.Barlow)
+    Typography(
+        displayLarge.barlow(), displayMedium.barlow(), displaySmall.barlow(), headlineLarge.barlow(), headlineMedium.barlow(), headlineSmall.barlow(),
+        titleLarge.barlow(), titleMedium.barlow(), titleSmall.barlow(), bodyLarge.barlow(), bodyMedium.barlow(), bodySmall.barlow(),
+        labelLarge.barlow(), labelMedium.barlow(), labelSmall.barlow(),
+    )
+}
+
 /** Dark Material 3 theme; dynamic colour is deliberately off for a consistent retro look. */
 @Composable
 fun RetroCamTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = RetroDarkColorScheme, content = content)
+    MaterialTheme(colorScheme = RetroDarkColorScheme, typography = RetroTypography, content = content)
 }

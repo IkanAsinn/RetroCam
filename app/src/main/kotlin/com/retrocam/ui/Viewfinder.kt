@@ -64,6 +64,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.retrocam.R
+import com.retrocam.ui.skin.Fonts
 import com.retrocam.ui.theme.RetroColors
 import kotlin.math.abs
 
@@ -425,7 +426,8 @@ fun Viewfinder(
                 Text(
                     text = countdown.toString(),
                     color = RetroColors.Cream,
-                    fontSize = 120.sp,
+                    fontSize = 150.sp,
+                    fontFamily = Fonts.Osd,
                     modifier = Modifier
                         .uiRotate(rotation)
                         .semantics { contentDescription = "" },

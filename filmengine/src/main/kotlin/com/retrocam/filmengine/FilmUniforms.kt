@@ -37,12 +37,12 @@ object FilmUniforms {
             m["uFlashTint"] = floatArrayOf(1f, 1f, 1f)
         }
 
-        // Film flash: uRelight = (effective strength, effective ambient drop, 0, 0), strength 0 = stage skipped (always in preview).
+        // Film flash: uRelight = (effective strength, effective ambient drop, depth amount, cast-shadow amount), strength 0 = stage skipped (always in preview).
         // uRelightSubj = (cx, cy in UV y-down, radius in frame heights, 0). The ambient map uIllum is bound by the renderer.
         val rl = p.relight
         val rs = if (rl != null) RelightMath.effectiveStrength(rl) else 0f
         if (rl != null && rs > 0f) {
-            m["uRelight"] = floatArrayOf(rs, RelightMath.effectiveDrop(rl), 0f, 0f)
+            m["uRelight"] = floatArrayOf(rs, RelightMath.effectiveDrop(rl), rl.depth.coerceIn(0f, 1f), rl.shadow.coerceIn(0f, 1f))
             m["uRelightSubj"] = floatArrayOf(rl.subject.cx, rl.subject.cy, max(RelightMath.MIN_RADIUS, rl.subject.radius * rl.reach), 0f)
             m["uRelightTint"] = FilmMath.relightTint(rl)
         } else {
@@ -63,15 +63,21 @@ object FilmUniforms {
 
         val lk = p.leak
         if (lk != null && lk.strength > 0f) {
-            m["uLeak"] = floatArrayOf(lk.strength, lk.angle, lk.offset, 0f)
+            m["uLeak"] = floatArrayOf(lk.strength, lk.angle, lk.offset, lk.shape.toFloat())
             m["uLeakTint"] = floatArrayOf(lk.tint.r, lk.tint.g, lk.tint.b)
         } else {
             m["uLeak"] = floatArrayOf(0f, 0f, 0f, 0f)
             m["uLeakTint"] = floatArrayOf(0f, 0f, 0f)
         }
 
+        m["uBloom"] = floatArrayOf(p.bloom.coerceIn(0f, 1f))
+        val vd = p.video
+        m["uVideo"] = if (vd != null) floatArrayOf(vd.chromaBleedPx, vd.lumaSoftPx, vd.scanlines, vd.tapeNoise) else floatArrayOf(0f, 0f, 0f, 0f)
+        val dg = p.digital
+        m["uDigital"] = if (dg != null) floatArrayOf(dg.pixelPx, dg.sharpen, dg.chromaNoise, dg.blocking) else floatArrayOf(0f, 0f, 0f, 0f)
+        m["uDust"] = floatArrayOf(p.dust.coerceIn(0f, 1f))
         m["uVig"] = floatArrayOf(p.vignetteStrength, p.vignetteSoftness)
-        m["uGrain"] = floatArrayOf(p.grainAmount, p.grainSizePx)
+        m["uGrain"] = floatArrayOf(p.grainAmount, p.grainSizePx, p.grainChroma)
         m["uStrength"] = floatArrayOf(FilmMath.clampStrength(p.strength))
         return m
     }

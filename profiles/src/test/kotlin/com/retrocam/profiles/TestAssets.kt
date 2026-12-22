@@ -10,14 +10,16 @@ internal object TestAssets {
     val lutsDir: File = File(dir, "luts")
     val json = Json { ignoreUnknownKeys = true }
 
-    /** PRD table order (v1.1 types sit inside their family tables). */
+    /** Shipping order, one family per line. */
     val prdOrder = listOf(
         "gold_snap", "power_800", "green_snap", "mono_snap", "pop_simple", "lebox_red", "aqua",
-        "classic_200", "studio_400", "vivid_100", "street_400", "airy_400", "budget_200", "luxe_compact",
-        "instant_square", "instant_mini",
-        "grit_400", "silver_100",
-        "slide_100", "night_800t", "cross_process",
-        "plastic_120", "expired_90s", "half_frame", "purple_haze",
+        "classic_200", "studio_400", "vivid_100", "street_400", "airy_400", "budget_200", "luxe_compact", "faded_70s",
+        "instant_square", "instant_mini", "instant_classic",
+        "grit_400", "silver_100", "grit_3200", "plate_1900",
+        "slide_100", "chrome_64", "cinema_250", "super_8", "night_800t", "cross_process",
+        "plastic_120", "expired_90s", "half_frame", "purple_haze", "turquoise_100", "infra_color", "metro_400", "redscale_200",
+        "digicam_ccd", "pocket_phone",
+        "camcorder_vhs", "camcorder_dv",
     )
 
     val profileFiles: List<File>

@@ -1,0 +1,67 @@
+{
+  "id": "faded_70s",
+  "name": "Faded 70s",
+  "family": "COMPACT",
+  "release": "1.0",
+  "exposureEv": 0.1,
+  "blackLift": 0.03,
+  "contrast": 0.95,
+  "saturation": 1.0,
+  "grain": {
+    "amount": 0.5,
+    "size": 1.8
+  },
+  "vignette": {
+    "strength": 0.28,
+    "softness": 0.8
+  },
+  "halation": {
+    "strength": 0.12,
+    "tint": "#FF6A30"
+  },
+  "chromaticAberration": 0.45,
+  "edgeSoftness": 0.2,
+  "flash": {
+    "hotspotSize": 0.5,
+    "falloff": 0.6,
+    "kelvin": 5000.0,
+    "strength": 0.6,
+    "gels": [],
+    "backgroundDrop": 0.5
+  },
+  "flareStyle": "WARM",
+  "frame": "FULL",
+  "dateStampColor": "#FF8A1F",
+  "randomColorShift": 0,
+  "leakBias": 0.2,
+  "bloom": 0.25,
+  "dust": 0.35,
+  "lens": {
+    "ULTRA_WIDE": {
+      "vignette": 1.5,
+      "edgeSoftness": 1.6,
+      "chromaticAberration": 1.6
+    },
+    "MAIN": {
+      "vignette": 1.0,
+      "edgeSoftness": 1.0,
+      "chromaticAberration": 1.0
+    },
+    "TELE": {
+      "vignette": 0.6,
+      "edgeSoftness": 0.7,
+      "chromaticAberration": 0.6
+    },
+    "FRONT": {
+      "vignette": 1.0,
+      "edgeSoftness": 1.0,
+      "chromaticAberration": 1.0
+    }
+  },
+  "card": {
+    "body": "RANGEFINDER",
+    "bodyColor": "#8A5A3A",
+    "accentColor": "#E0A13C",
+    "material": "LEATHER"
+  }
+}

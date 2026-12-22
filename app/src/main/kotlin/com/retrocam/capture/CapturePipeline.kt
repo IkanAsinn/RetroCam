@@ -3,6 +3,7 @@ package com.retrocam.capture
 import android.graphics.Bitmap
 import android.location.Location
 import android.net.Uri
+import android.util.Log
 import com.retrocam.camera.CapturedFrame
 import com.retrocam.camera.PhotoSaver
 import com.retrocam.data.Settings
@@ -50,7 +51,8 @@ class CapturePipeline(
     private val saver: PhotoSaver,
     private val random: Random = Random.Default,
 ) {
-    suspend fun process(shot: ShotRequest): Uri = withContext(Dispatchers.Default) {
+    /** [onPreview] gets a small copy of the finished picture (without any instant border) before the JPEG is written. */
+    suspend fun process(shot: ShotRequest, onPreview: ((Bitmap) -> Unit)? = null): Uri = withContext(Dispatchers.Default) {
         val frame = shot.frame
         val toRecycle: MutableSet<Bitmap> = Collections.newSetFromMap(IdentityHashMap())
         toRecycle += frame.bitmap
@@ -111,9 +113,20 @@ class CapturePipeline(
                     UiMath.hexToRgb(shot.profile.dateStampColor),
                 )
             }
+            if (onPreview != null) {
+                try {
+                    onPreview(PrintPreview.of(finished, format))
+                } catch (e: Exception) {
+                    Log.w(TAG, "no print preview", e) // cosmetic: the photo itself must still be saved
+                }
+            }
             saver.save(finished, frame.timestampMillis, shot.location)
         } finally {
             toRecycle.forEach { if (!it.isRecycled) it.recycle() }
         }
+    }
+
+    private companion object {
+        const val TAG = "CapturePipeline"
     }
 }

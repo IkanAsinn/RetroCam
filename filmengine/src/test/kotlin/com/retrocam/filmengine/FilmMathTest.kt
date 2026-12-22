@@ -88,7 +88,7 @@ class FilmMathTest {
         assertEquals(2f, u.getValue("uExposureMul")[0], 1e-6f)
         assertEquals(3000f / 1080f, u.getValue("uScale")[0], 1e-6f)
         assertEquals(listOf(4000f, 3000f), u.getValue("uRes").toList())
-        assertEquals(listOf(0.4f, 1.5f), u.getValue("uGrain").toList())
+        assertEquals(listOf(0.4f, 1.5f, 1f), u.getValue("uGrain").toList())
         assertEquals(0f, u.getValue("uFlash")[2], 0f)
         assertEquals(0f, u.getValue("uFlashBg")[0], 0f)
     }

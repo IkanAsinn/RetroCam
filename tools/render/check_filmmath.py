@@ -14,7 +14,7 @@ import filmlib as L  # noqa: E402
 
 d = sys.argv[1]
 ref = json.load(open(os.path.join(d, "filmmath_reference.json")))
-ZERO = {"uGrain": [0, 1], "uCaPx": [0], "uEdgeSoft": [0], "uHalStrength": [0]}
+ZERO = {"uGrain": [0, 1, 0], "uCaPx": [0], "uEdgeSoft": [0], "uHalStrength": [0], "uBloom": [0]}
 worst = 0.0
 cache = {}
 for r in ref:

@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.retrocam.filmengine.PhotoRatio
@@ -32,6 +33,8 @@ private object Keys {
     val frameOption = booleanPreferencesKey("frame_option")
     val ratio = stringPreferencesKey("photo_ratio")
     val mirrorFront = booleanPreferencesKey("mirror_front")
+    val captureAnimation = booleanPreferencesKey("capture_animation")
+    val shotCount = intPreferencesKey("shot_count")
     val strengthPercent = stringPreferencesKey("strength_pct")
 }
 
@@ -62,6 +65,8 @@ fun Preferences.toSettings(): Settings {
         frameOption = this[Keys.frameOption] ?: d.frameOption,
         ratio = enumOr(Keys.ratio, PhotoRatio.R4_3),
         mirrorFront = this[Keys.mirrorFront] ?: d.mirrorFront,
+        captureAnimation = this[Keys.captureAnimation] ?: d.captureAnimation,
+        shotCount = (this[Keys.shotCount] ?: d.shotCount).coerceAtLeast(0),
         strengthPercent = StrengthMath.decode(this[Keys.strengthPercent]),
     )
 }
@@ -84,6 +89,8 @@ fun MutablePreferences.writeSettings(s: Settings) {
     this[Keys.frameOption] = s.frameOption
     this[Keys.ratio] = s.ratio.name
     this[Keys.mirrorFront] = s.mirrorFront
+    this[Keys.captureAnimation] = s.captureAnimation
+    this[Keys.shotCount] = s.shotCount
     val strengths = StrengthMath.encode(s.strengthPercent)
     if (strengths.isEmpty()) remove(Keys.strengthPercent) else this[Keys.strengthPercent] = strengths
 }

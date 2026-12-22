@@ -8,7 +8,7 @@
   "contrast": 1.15,
   "saturation": 1.05,
   "grain": {
-    "amount": 0.15,
+    "amount": 0.12,
     "size": 1.0
   },
   "vignette": {
@@ -58,6 +58,7 @@
   "card": {
     "body": "COMPACT",
     "bodyColor": "#2F5FD0",
-    "accentColor": "#F2B544"
+    "accentColor": "#F2B544",
+    "material": "SATIN"
   }
 }

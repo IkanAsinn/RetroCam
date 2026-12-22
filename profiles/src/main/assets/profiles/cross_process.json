@@ -58,6 +58,7 @@
   "card": {
     "body": "TOY",
     "bodyColor": "#E8C23A",
-    "accentColor": "#1FB0A0"
+    "accentColor": "#1FB0A0",
+    "material": "SOFT"
   }
 }

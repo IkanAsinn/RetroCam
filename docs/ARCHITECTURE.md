@@ -146,10 +146,10 @@ and reseeded from `seed`.
 ## `:profiles` — `com.retrocam.profiles`
 
 Owns camera types: JSON + LUT PNG in `src/main/assets/profiles/<id>.json` and
-`src/main/assets/luts/<id>.png`, plus camera-card vector drawables.
+`src/main/assets/luts/<id>.png`. `card` (body, colours, material) dresses the app and drives the baked camera picture.
 
 ```kotlin
-enum class CameraFamily { DISPOSABLE, COMPACT, INSTANT, BLACK_AND_WHITE, SLIDE_CINEMA, TOY }
+enum class CameraFamily { DISPOSABLE, COMPACT, INSTANT, BLACK_AND_WHITE, SLIDE_CINEMA, TOY, DIGITAL, VIDEO }
 enum class LensKind { ULTRA_WIDE, MAIN, TELE, FRONT }
 enum class GrainLevel { OFF, LOW, NORMAL, HIGH }   // multipliers 0, 0.5, 1, 1.6
 enum class FlareMode { OFF, AUTO, ALWAYS }
@@ -171,7 +171,9 @@ enum class FlareStyleSpec { NONE, WARM, RAINBOW, RANDOM }
     val randomColorShift: Float = 0f,      // 0..0.1, Cross Process / Expired 90s
     val leakBias: Float = 0f,              // 0..1 extra leak probability/strength (Plastic 120, Expired 90s)
     val lens: Map<LensKind, LensScale> = emptyMap(),
-    val card: CardSpec,
+    val card: CardSpec,             // body shape, bodyColor, accentColor, material
+    val bloom: Float, val dust: Float,     // glow of highlights; dust and scratches
+    val video: VideoSpec?, val digital: DigitalSpec?,  // signal chain of tape and early digital cameras only
 )
 // GrainSpec(amount, size), VignetteSpec(strength, softness), HalationSpec(strength, tint "#RRGGBB"),
 // FlashSpec(hotspotSize, falloff, kelvin, strength, gels: List<String> = empty, backgroundDrop: Float = 0.5f /* optional in JSON */),
@@ -261,7 +263,15 @@ screen per PRD "UX and interface". Owns: permission flow, `CameraViewModel`,
 (`capture → ParamsMapper → OffscreenFilmRenderer → FrameComposer → DateStampRenderer → PhotoSaver`
 on a background dispatcher so the next shot is not blocked), timer, shutter
 sound (MediaActionSound) + haptic with mute, volume-key shutter, icon rotation
-animation (200 ms), camera strip, settings sheet, adaptive app icon.
+animation (200 ms), camera strip, camera shelf, effects panel, settings sheet, gallery, app icon.
+
+`ui/skin` turns a `CardSpec` into the look of the whole screen: `BodySkin` (materials, accent, shutter kind, print kind),
+`Modifier.housing` (neutral baked texture x body colour), keys, lamps, switches. Labels take their ink from `LocalSurface`.
+A new camera type needs its JSON, a LUT, a row in `CameraArt.kt`, a description string and a run of `tools/ui/bake_assets.py`.
+
+Capture animation: `CameraViewModel` emits `UiEvent.Shutter` and publishes a `PrintJob` when the shutter fires;
+`CapturePipeline.process(shot, onPreview)` hands over a small copy before the JPEG is written and the job gets its picture.
+`PrintOverlay` only draws; it never holds back the pipeline or the shutter gate.
 
 Manifest: `CAMERA`, `VIBRATE`, `ACCESS_FINE_LOCATION`/`ACCESS_COARSE_LOCATION`
 (requested only when the user enables EXIF location), and

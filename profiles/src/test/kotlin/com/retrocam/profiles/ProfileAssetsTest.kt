@@ -13,15 +13,13 @@ class ProfileAssetsTest {
     private val profiles = TestAssets.profiles()
 
     @Test fun everyJsonParses() {
-        assertEquals(25, TestAssets.profileFiles.size)
+        assertEquals(40, TestAssets.profileFiles.size)
         TestAssets.profileFiles.forEach { TestAssets.parse(it) }
     }
 
     @Test fun counts() {
-        assertEquals(25, profiles.size)
-        assertEquals(20, profiles.count { it.release == "1.0" })
-        assertEquals(5, profiles.count { it.release == "1.1" })
-        assertTrue(profiles.all { it.release == "1.0" || it.release == "1.1" })
+        assertEquals(40, profiles.size)
+        assertTrue(profiles.all { it.release == "1.0" })
     }
 
     @Test fun idsAreUniqueSnakeCaseAndMatchFiles() {
@@ -127,8 +125,8 @@ class ProfileAssetsTest {
         val repo = TestAssets.repository()
         assertEquals(TestAssets.prdOrder, repo.all(includeUnreleased = true).map { it.id })
         assertEquals(TestAssets.prdOrder.filter { id -> profiles.first { it.id == id }.release == "1.0" }, repo.all().map { it.id })
-        assertEquals(20, repo.all().size)
-        assertEquals(25, repo.all(true).size)
+        assertEquals(40, repo.all().size)
+        assertEquals(40, repo.all(true).size)
         assertNotNull(repo.byId("purple_haze"))
         assertEquals(null, repo.byId("nope"))
         // index.json lists exactly the profile files.
@@ -158,7 +156,9 @@ class ProfileAssetsTest {
         for (p in profiles) {
             val img = readLut(p.id)
             val mid = rgbAt(img, 16, 16, 16)
-            mid.forEach { assertTrue("${p.id} mid-grey channel $it", it in 60..210) }
+            // Redscale film is exposed through its red layer: grey really comes out orange, with hardly any blue.
+            val low = if (p.id == "redscale_200") 20 else 60
+            mid.forEach { assertTrue("${p.id} mid-grey channel $it", it in low..210) }
             assertTrue("${p.id} mid luma", luma(mid) in 100.0..175.0)
             assertTrue("${p.id} white brighter than black", luma(rgbAt(img, 32, 32, 32)) > luma(rgbAt(img, 0, 0, 0)) + 150)
             var clipped = 0
@@ -185,7 +185,7 @@ class ProfileAssetsTest {
     }
 
     @Test fun monochromeLutsAreNeutral() {
-        for (id in listOf("mono_snap", "grit_400", "silver_100")) {
+        for (id in listOf("mono_snap", "grit_400", "silver_100", "grit_3200")) {
             val img = readLut(id)
             for (b in 0..32 step 4) for (g in 0..32 step 4) for (r in 0..32 step 4) {
                 val c = rgbAt(img, r, g, b)
@@ -215,12 +215,18 @@ class ProfileAssetsTest {
         }
     }
 
-    @Test fun cardDrawablesExistForEveryBody() {
-        val res = File("src/main/res/drawable")
-        for (body in listOf("disposable", "compact", "instant", "toy")) for (layer in listOf("body", "accent", "detail")) {
-            assertTrue("card_${body}_$layer.xml", File(res, "card_${body}_$layer.xml").isFile)
+    @Test fun everyTypeHasItsCameraPicture() {
+        val res = File("../app/src/main/res/drawable-nodpi")
+        for (p in profiles) assertTrue("cam_${p.id}.webp (run tools/ui/bake_assets.py)", File(res, "cam_${p.id}.webp").isFile)
+    }
+
+    @Test fun signalChainsOnlyOnElectronicCameras() {
+        for (p in profiles) {
+            assertEquals(p.id, p.family == CameraFamily.VIDEO, p.video != null)
+            assertEquals(p.id, p.family == CameraFamily.DIGITAL, p.digital != null)
+            assertIn(p.id, "bloom", p.bloom, 0f, 1f)
+            assertIn(p.id, "dust", p.dust, 0f, 1f)
         }
-        assertTrue(!File(res, "card_toy.xml").exists())
     }
 
     private fun assertIn(tag: String, field: String, v: Float, lo: Float, hi: Float) {

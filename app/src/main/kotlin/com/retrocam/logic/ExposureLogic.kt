@@ -7,7 +7,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** Which transient overlay sits on the bottom edge of the viewfinder. Only one at a time. */
-enum class Overlay { NONE, STRENGTH, EXPOSURE }
+enum class Overlay { NONE, EFFECTS, EXPOSURE }
 
 object Overlays {
     /** Tapping the control of [target] opens it (closing any other overlay) or closes it when already open. */

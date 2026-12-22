@@ -16,21 +16,28 @@ object FilmMath {
     const val LUMA_R = 0.2126f
     const val LUMA_G = 0.7152f
     const val LUMA_B = 0.0722f
-    internal const val HALATION_TAPS = 12
+    /** Glow samples: the preview reads fewer, the capture reads more (and pre-filtered mip levels). */
+    internal const val GLOW_TAPS_PREVIEW = 14
+    internal const val GLOW_TAPS_CAPTURE = 32
     // Flash background falloff tuning (shared with the shader): luma below LO drops fully, above HI not at all.
     const val BG_LUMA_LO = 0.15f
     const val BG_LUMA_HI = 0.45f
     const val BG_RADIAL_MIN = 0.6f
     // Flash colour tint: the tint is applied uniformly, blended in by FLASH_TINT_MIX * flash strength.
     const val FLASH_TINT_MIX = 0.35f
-    // Halation: only pixels brighter than HAL_LUMA_LO glow.
-    const val HAL_LUMA_LO = 0.85f
-    const val HAL_GAIN = 1.2f
+    // Halation: light above ~72 % luma scatters off the film base and re-exposes the red layer first (then a little green).
+    const val HAL_LUMA_LO = 0.72f
+    const val HAL_GAIN = 1.5f
+    const val HAL_RADIUS_PX = 22f
+    // Bloom (lens glow): wider and neutral, starts lower.
+    const val BLOOM_LUMA_LO = 0.55f
+    const val BLOOM_RADIUS_PX = 90f
+    const val BLOOM_GAIN = 0.55f
     // Grain tuning (shader only; documented here so all look constants live in one place).
     const val GRAIN_SIZE_MUL = 0.8f
-    const val GRAIN_NOISE_GAIN = 1.7f
-    const val GRAIN_CHROMA = 0.12f
-    const val GRAIN_AMP = 0.12f
+    const val GRAIN_NOISE_GAIN = 1.9f
+    const val GRAIN_CHROMA = 0.35f
+    const val GRAIN_AMP = 0.115f
 
     private fun clamp01(x: Float) = min(1f, max(0f, x))
 

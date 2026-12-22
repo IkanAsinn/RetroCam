@@ -1,5 +1,14 @@
 package com.retrocam.gallery
 
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.unit.sp
+import com.retrocam.ui.skin.EngravedText
+import com.retrocam.ui.skin.Fonts
+import com.retrocam.ui.skin.PanelSurface
+import com.retrocam.ui.skin.housing
 import android.app.Activity
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -132,7 +141,7 @@ fun GalleryScreen(viewModel: GalleryViewModel, library: PhotoLibrary, onClose: (
         if (!openPhoto(context, uri)) toast(R.string.msg_no_gallery)
     }
 
-    Box(Modifier.fillMaxSize().background(RetroColors.Charcoal)) {
+    Box(Modifier.fillMaxSize().housing(PanelSurface)) {
         val viewerStart = state.viewerStart
         if (viewerStart != null && state.photos.isNotEmpty()) {
             Viewer(
@@ -153,7 +162,7 @@ fun GalleryScreen(viewModel: GalleryViewModel, library: PhotoLibrary, onClose: (
     state.confirmDelete?.let { doomed ->
         AlertDialog(
             onDismissRequest = viewModel::dismissDelete,
-            containerColor = RetroColors.CharcoalRaised,
+            containerColor = PanelSurface.color,
             titleContentColor = RetroColors.Cream,
             textContentColor = RetroColors.Cream,
             title = { Text(resources.getQuantityString(R.plurals.gallery_delete_title, doomed.size, doomed.size)) },
@@ -199,12 +208,7 @@ private fun Grid(state: GalleryState, library: PhotoLibrary, viewModel: GalleryV
                 IconButton(onClick = onClose) {
                     Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.gallery_cd_back), tint = RetroColors.Cream)
                 }
-                Text(
-                    stringResource(R.string.gallery_title),
-                    color = RetroColors.Cream,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f),
-                )
+                EngravedText(stringResource(R.string.gallery_title), Modifier.weight(1f), size = 18.sp, color = RetroColors.Cream)
             }
         }
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -228,11 +232,10 @@ private fun Grid(state: GalleryState, library: PhotoLibrary, viewModel: GalleryV
                     )
                 }
                 else -> LazyVerticalGrid(
-                    columns = GridCells.Adaptive(minSize = 104.dp),
+                    columns = GridCells.Fixed(FRAMES_PER_STRIP),
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(bottom = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    contentPadding = PaddingValues(top = 6.dp, bottom = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     itemsIndexed(state.photos, key = { _, p -> p.id }) { index, photo ->
                         val selected = photo.id in state.selection.ids
@@ -240,36 +243,56 @@ private fun Grid(state: GalleryState, library: PhotoLibrary, viewModel: GalleryV
                             if (selected) R.string.gallery_cd_photo_selected else R.string.gallery_cd_photo,
                             index + 1, state.photos.size,
                         )
-                        Box(
+                        FilmFrame(
+                            index, selected,
                             Modifier
-                                .aspectRatio(1f)
-                                .background(RetroColors.CharcoalRaised)
                                 .combinedClickable(
                                     role = Role.Button,
                                     onClick = { viewModel.onGridTap(index) },
                                     onLongClick = { viewModel.onGridLongPress(photo) },
                                 )
                                 .semantics { contentDescription = desc },
-                        ) {
-                            Thumb(library, photo.uri, 256)
-                            if (selected) {
-                                Box(Modifier.fillMaxSize().background(RetroColors.Orange.copy(alpha = 0.28f)))
-                                Icon(
-                                    Icons.Outlined.CheckCircle, null,
-                                    tint = RetroColors.Cream,
-                                    modifier = Modifier
-                                        .align(Alignment.TopEnd)
-                                        .padding(6.dp)
-                                        .size(22.dp)
-                                        .background(RetroColors.Orange, CircleShape),
-                                )
-                            }
-                        }
+                        ) { Thumb(library, photo.uri, 256) }
                     }
                 }
             }
         }
     }
+}
+
+/** One frame of a negative strip: perforations, the photo, its number on the edge, and a grease-pencil tick when selected. */
+@Composable
+internal fun FilmFrame(index: Int, selected: Boolean, modifier: Modifier = Modifier, photo: @Composable () -> Unit) {
+    Box(modifier.aspectRatio(0.80f).drawBehind { filmBase() }) {
+        Box(Modifier.fillMaxSize().padding(horizontal = 3.dp, vertical = FILM_EDGE).background(Color(0xFF2A211B))) { photo() }
+        Text(
+            "${index + 1}", color = RetroColors.Amber.copy(alpha = 0.9f), fontFamily = Fonts.Barlow, fontSize = 8.sp, lineHeight = 8.sp,
+            modifier = Modifier.align(Alignment.BottomStart).padding(start = 5.dp),
+        )
+        if (selected) {
+            Box(Modifier.fillMaxSize().background(RetroColors.Orange.copy(alpha = 0.28f)))
+            Icon(
+                Icons.Outlined.CheckCircle, null, tint = RetroColors.Cream,
+                modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).size(22.dp).background(RetroColors.Orange, CircleShape),
+            )
+        }
+    }
+}
+
+/** 35 mm film: dark base with a row of rounded perforations along both edges. */
+private fun DrawScope.filmBase() {
+    drawRect(Color(0xFF15100C))
+    val holes = 6
+    val step = size.width / holes
+    val hole = Size(step * 0.52f, FILM_EDGE.toPx() * 0.46f)
+    val r = CornerRadius(hole.height * 0.28f)
+    for (i in 0 until holes) {
+        val x = step * (i + 0.5f) - hole.width / 2f
+        for (y in listOf(FILM_EDGE.toPx() * 0.24f, size.height - FILM_EDGE.toPx() * 0.92f)) {
+            drawRoundRect(Color(0xFFD9D4C6), Offset(x, y), hole, r)
+        }
+    }
+    drawRect(Color.White.copy(alpha = 0.10f), size = Size(size.width, 1f))
 }
 
 @Composable
@@ -423,5 +446,7 @@ private fun ZoomableImage(bitmap: ImageBitmap, description: String) {
     }
 }
 
+private const val FRAMES_PER_STRIP = 3
+private val FILM_EDGE = 17.dp
 private const val VIEWER_MAX_SIDE = 2048
 private const val MAX_ZOOM = 5f

@@ -2,11 +2,11 @@
 
 <img src="docs/icon-512.png" width="96" align="right" alt="RetroCam icon" />
 
-A one-screen Android camera that makes every photo look like it came from a disposable or
-point-and-shoot film camera. One GPU shader drives both the live preview and the saved
+A one-screen Android camera that turns into the camera it imitates: 40 types, from disposables to
+VHS camcorders, each with its own body, shutter and print. It makes every photo look like it came from that camera. One GPU shader drives both the live preview and the saved
 photo. No watermark, no ads, no analytics, no network permission.
 
-Status: Phase 0 scaffold. Public APIs are stubs; see `docs/ARCHITECTURE.md`.
+The housing, keys and camera pictures are rendered by `tools/ui`, the colour tables by `tools/lut`; see `docs/ARCHITECTURE.md`.
 
 ## Modules
 
@@ -15,7 +15,7 @@ Status: Phase 0 scaffold. Public APIs are stubs; see `docs/ARCHITECTURE.md`.
 | `:app` | `com.retrocam` | Compose UI, view model, settings, capture orchestration |
 | `:camera` | `com.retrocam.camera` | CameraX binding, capture, orientation, saving |
 | `:filmengine` | `com.retrocam.filmengine` | GL shader, LUTs, off-screen renderer, frames, date stamp |
-| `:profiles` | `com.retrocam.profiles` | Camera-type JSON + LUTs, params mapper, card art |
+| `:profiles` | `com.retrocam.profiles` | Camera-type JSON + LUTs, params mapper |
 
 `:app` depends on the other three; `:profiles` depends on `:filmengine`.
 

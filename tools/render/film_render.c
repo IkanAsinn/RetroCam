@@ -78,6 +78,8 @@ int main(int argc, char **argv) {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, w, h, 0, GL_RGB, GL_UNSIGNED_BYTE, img);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    glGenerateMipmap(GL_TEXTURE_2D);
 
     long lutLen; unsigned char *lut = (unsigned char *)slurp(argv[4], &lutLen);
     GLuint lt; glGenTextures(1, &lt);
@@ -94,13 +96,20 @@ int main(int argc, char **argv) {
         unsigned char grey[3] = {128, 128, 128};
         int iw = 1, ih = 1; unsigned char *ip = grey;
         if (argc > 8) ip = read_ppm(argv[8], &iw, &ih);
+        // The file stacks two pictures of the same size: ambient RGB on top, proximity (grey) below -> RGBA texture.
+        unsigned char *rgba = malloc((size_t)iw * ih * 4 + 4);
+        int stacked = argc > 8; if (stacked) ih /= 2;
+        for (int i = 0; i < iw * ih; i++) {
+            rgba[i*4] = ip[i*3]; rgba[i*4+1] = ip[i*3+1]; rgba[i*4+2] = ip[i*3+2];
+            rgba[i*4+3] = stacked ? ip[(iw*ih + i)*3] : 255;
+        }
         GLuint it; glGenTextures(1, &it);
         glActiveTexture(GL_TEXTURE2); glBindTexture(GL_TEXTURE_2D, it);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, iw, ih, 0, GL_RGB, GL_UNSIGNED_BYTE, ip);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, iw, ih, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
         glActiveTexture(GL_TEXTURE0);
     }
     glUniform1i(glGetUniformLocation(prog, "uIllum"), 2);
