@@ -8,8 +8,8 @@
   "contrast": 1.0,
   "saturation": 0.95,
   "grain": {
-    "amount": 0.45,
-    "size": 1.5
+    "amount": 0.42,
+    "size": 1.4
   },
   "vignette": {
     "strength": 0.15,
@@ -58,6 +58,8 @@
   "card": {
     "body": "COMPACT",
     "bodyColor": "#7A8FA3",
-    "accentColor": "#F2C14E"
-  }
+    "accentColor": "#F2C14E",
+    "material": "PEBBLE"
+  },
+  "bloom": 0.1
 }

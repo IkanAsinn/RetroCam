@@ -13,13 +13,9 @@
     <string name="desc_flash">Flash: %1$s</string>
     <string name="desc_flash_unavailable">Flash: not available on this camera</string>
     <string name="desc_film_flash">Film flash — adds a flash look when the photo is developed</string>
-    <string name="desc_grain">Film grain: %1$s</string>
-    <string name="desc_flare">Lens flare: %1$s</string>
-    <string name="desc_leaks">Light leaks: %1$s</string>
     <string name="desc_date">Date stamp: %1$s</string>
     <string name="desc_timer">Self-timer: %1$s</string>
     <string name="desc_settings">Settings</string>
-    <string name="desc_strength">Film strength, %1$s</string>
     <string name="strength_label">Strength</string>
     <string name="strength_value">%1$d%%</string>
     <string name="cd_strength_slider">Film strength</string>
@@ -29,17 +25,10 @@
     <string name="state_off">off</string>
     <string name="state_on">on</string>
     <string name="state_auto">auto</string>
-    <string name="state_low">low</string>
-    <string name="state_normal">normal</string>
-    <string name="state_high">high</string>
-    <string name="state_always">always</string>
-    <string name="state_subtle">subtle</string>
-    <string name="state_strong">strong</string>
     <string name="state_timer_3">3 seconds</string>
     <string name="state_timer_10">10 seconds</string>
 
     <!-- Short badges under the top-bar icons -->
-    <string name="badge_on">ON</string>
     <string name="badge_auto">AUTO</string>
     <string name="badge_low">LOW</string>
     <string name="badge_normal">MID</string>
@@ -47,8 +36,6 @@
     <string name="badge_always">ALL</string>
     <string name="badge_subtle">SOFT</string>
     <string name="badge_strong">BOLD</string>
-    <string name="badge_timer_3">3s</string>
-    <string name="badge_timer_10">10s</string>
 
     <!-- Viewfinder, strip, bottom bar -->
     <string name="cd_viewfinder">Viewfinder. Tap to focus, pinch to zoom, swipe sideways to change camera type.</string>
@@ -70,11 +57,11 @@
     <string name="settings_shutter_sound">Shutter sound</string>
     <string name="settings_shutter_sound_desc">Click sound when you take a photo</string>
     <string name="settings_date_format">Date stamp format</string>
-    <string name="settings_date_format_hint">Turn the date stamp on with the calendar icon at the top.</string>
+    <string name="settings_date_format_hint">Turn the date stamp on with the DATE key.</string>
     <string name="format_yy_mm_dd">\'YY MM DD</string>
     <string name="format_dd_mm_yy">DD MM \'YY</string>
     <string name="settings_frame">White frame on instant photos</string>
-    <string name="settings_frame_desc">Applies to the two instant cameras. Half Frame always keeps its two-frame layout.</string>
+    <string name="settings_frame_desc">Applies to the instant cameras. Half Frame always keeps its two-frame layout.</string>
     <string name="settings_location">Save location in photos</string>
     <string name="settings_location_desc">Adds GPS to the photo\'s EXIF data. Off by default.</string>
     <string name="settings_zoom">Unlock full zoom</string>
@@ -90,7 +77,6 @@
     <!-- Exposure compensation and AE lock -->
     <string name="exposure_chip">EV %1$s</string>
     <string name="cd_exposure_chip">Exposure compensation %1$s. Tap to adjust.</string>
-    <string name="exposure_label">EV</string>
     <string name="cd_exposure_slider">Exposure compensation</string>
     <string name="exposure_state">%1$s EV</string>
     <string name="cd_exposure_value">Exposure %1$s EV. Double-tap to reset to zero.</string>
@@ -101,7 +87,6 @@
     <string name="ae_lock_indicator">AE/AF LOCK</string>
     <string name="cd_ae_lock_indicator">Auto exposure and focus locked. Tap to unlock.</string>
     <string name="msg_ae_lock_flash">AE/AF lock is not available while the flash is on or auto</string>
-    <string name="cd_focus_slider">Exposure slider on the focus point</string>
     <string name="msg_ae_lock_released_flash">Flash on: AE/AF lock released</string>
 
     <!-- Messages -->
@@ -118,7 +103,7 @@
     <string name="ratio_3_2">3:2</string>
     <string name="ratio_16_9">16:9</string>
     <string name="ratio_1_1">1:1</string>
-    <string name="ratio_instax">Instax</string>
+    <string name="ratio_instax">Instant</string>
     <string name="ratio_half">Half</string>
     <string name="cd_ratio">Photo ratio %1$s. Tap to change.</string>
     <string name="cd_ratio_fixed">Photo ratio %1$s. This camera shoots a fixed format.</string>
@@ -126,7 +111,6 @@
     <string name="settings_mirror_front_desc">Save selfies as they look in the viewfinder.</string>
     <string name="settings_ratio">Photo ratio</string>
     <string name="settings_ratio_desc">Crop for normal cameras. Square, instant and Half Frame cameras keep their own format.</string>
-    <string name="zoom_row_label">Zoom levels</string>
     <string name="msg_share_failed">Could not share the crash log.</string>
 
     <!-- Gallery -->
@@ -157,4 +141,78 @@
         <item quantity="one">Delete %1$d photo?</item>
         <item quantity="other">Delete %1$d photos?</item>
     </plurals>
+
+    <!-- Camera body -->
+    <string name="key_flash">FLASH</string>
+    <string name="key_film_flash">FILM FLASH</string>
+    <string name="key_timer">TIMER</string>
+    <string name="key_date">DATE</string>
+    <string name="key_fx">EFFECTS</string>
+    <string name="key_menu">MENU</string>
+    <string name="key_flip">FLIP</string>
+    <string name="key_cameras">CAMERAS</string>
+    <string name="desc_fx">Effects: grain, flare, light leaks and strength</string>
+    <string name="desc_cameras">Choose a camera</string>
+    <string name="cd_lcd">%1$s, photo ratio %2$s, frame counter %3$s. Tap to choose a camera.</string>
+    <string name="fx_grain">GRAIN</string>
+    <string name="fx_flare">FLARE</string>
+    <string name="fx_leaks">LEAKS</string>
+    <string name="badge_off">OFF</string>
+    <string name="shelf_title">Camera shelf</string>
+    <string name="shelf_hint">%1$d cameras. Tap one to load it.</string>
+    <string name="family_disposable">Disposables</string>
+    <string name="family_compact">35 mm compacts</string>
+    <string name="family_instant">Instant</string>
+    <string name="family_bw">Black and white</string>
+    <string name="family_slide">Slide and cinema</string>
+    <string name="family_toy">Toy and special</string>
+    <string name="family_digital">Early digital</string>
+    <string name="family_video">Tape</string>
+    <string name="cd_print">New photo. Tap to open the gallery.</string>
+    <string name="print_developing">Developing</string>
+    <string name="settings_capture_animation">Photo printing animation</string>
+    <string name="settings_capture_animation_desc">Shutter blades and a print that develops after every photo.</string>
+    <string name="lcd_saving">WINDING</string>
+
+    <!-- One line per camera type -->
+    <string name="about_gold_snap">Sunny party disposable, golden and punchy</string>
+    <string name="about_power_800">Gritty night-out disposable</string>
+    <string name="about_green_snap">Cool greens with rosy skin</string>
+    <string name="about_mono_snap">Black-and-white disposable</string>
+    <string name="about_pop_simple">Loud colours and coloured flash</string>
+    <string name="about_lebox_red">Warm and red-leaning</string>
+    <string name="about_aqua">Soft underwater blues</string>
+    <string name="about_classic_200">Everyday warm holiday film</string>
+    <string name="about_studio_400">Soft portraits, peachy skin</string>
+    <string name="about_vivid_100">Clean, crisp and colourful</string>
+    <string name="about_street_400">Crisp with cool green shadows</string>
+    <string name="about_airy_400">Bright pastel and mint</string>
+    <string name="about_budget_200">Cheap film, green shadows</string>
+    <string name="about_luxe_compact">Rich contrast, sharp glass</string>
+    <string name="about_faded_70s">Old album print, yellowed</string>
+    <string name="about_instant_square">Square instant print</string>
+    <string name="about_instant_mini">Pocket instant print, vivid</string>
+    <string name="about_instant_classic">Creamy 70s instant print</string>
+    <string name="about_grit_400">Hard contrast, deep blacks</string>
+    <string name="about_silver_100">Smooth silver tones</string>
+    <string name="about_grit_3200">Heavy grain for the dark</string>
+    <string name="about_plate_1900">Sepia glass plate with dust</string>
+    <string name="about_slide_100">Saturated landscape slide</string>
+    <string name="about_chrome_64">Deep reds and dense blacks</string>
+    <string name="about_cinema_250">Teal shadows, warm skin</string>
+    <string name="about_super_8">Home movie, amber and dusty</string>
+    <string name="about_night_800t">Neon nights with red halos</string>
+    <string name="about_cross_process">Wild yellow-green shifts</string>
+    <string name="about_plastic_120">Dreamy plastic lens, square</string>
+    <string name="about_expired_90s">Foggy magenta, light leaks</string>
+    <string name="about_half_frame">Two frames in one photo</string>
+    <string name="about_purple_haze">Leaves turn purple</string>
+    <string name="about_turquoise_100">Warm turns blue, sky turns amber</string>
+    <string name="about_infra_color">Foliage turns crimson</string>
+    <string name="about_metro_400">Muted, moody city</string>
+    <string name="about_redscale_200">Everything burns red</string>
+    <string name="about_digicam_ccd">2003 compact, hard flash look</string>
+    <string name="about_pocket_phone">VGA phone, noisy and blocky</string>
+    <string name="about_camcorder_vhs">VHS bleed and tracking</string>
+    <string name="about_camcorder_dv">Sharp digital tape</string>
 </resources>

@@ -51,8 +51,8 @@ class ExposureLogicTest {
     }
 
     @Test fun onlyOneOverlayAtATime() {
-        assertEquals(Overlay.EXPOSURE, Overlays.toggle(Overlay.STRENGTH, Overlay.EXPOSURE))
-        assertEquals(Overlay.STRENGTH, Overlays.toggle(Overlay.EXPOSURE, Overlay.STRENGTH))
+        assertEquals(Overlay.EXPOSURE, Overlays.toggle(Overlay.EFFECTS, Overlay.EXPOSURE))
+        assertEquals(Overlay.EFFECTS, Overlays.toggle(Overlay.EXPOSURE, Overlay.EFFECTS))
         assertEquals(Overlay.NONE, Overlays.toggle(Overlay.EXPOSURE, Overlay.EXPOSURE))
         assertEquals(Overlay.EXPOSURE, Overlays.toggle(Overlay.NONE, Overlay.EXPOSURE))
     }
@@ -60,8 +60,8 @@ class ExposureLogicTest {
     @Test fun exposureOverlayNeedsSupport() {
         assertEquals(Overlay.EXPOSURE, Overlays.visible(Overlay.EXPOSURE, true, true))
         assertEquals(Overlay.NONE, Overlays.visible(Overlay.EXPOSURE, true, false))
-        assertEquals(Overlay.NONE, Overlays.visible(Overlay.STRENGTH, false, true))
-        assertEquals(Overlay.STRENGTH, Overlays.visible(Overlay.STRENGTH, true, false))
+        assertEquals(Overlay.NONE, Overlays.visible(Overlay.EFFECTS, false, true))
+        assertEquals(Overlay.EFFECTS, Overlays.visible(Overlay.EFFECTS, true, false))
     }
 
     @Test fun aeLockOnlyWithoutFlash() {

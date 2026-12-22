@@ -4,6 +4,8 @@ import android.net.Uri
 import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.StringRes
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -20,11 +22,16 @@ import com.retrocam.filmengine.DateStampFormat
 import com.retrocam.filmengine.PhotoRatio
 import com.retrocam.filmengine.FilmCameraEffect
 import com.retrocam.filmengine.Highlight
+import com.retrocam.logic.CaptureWait
 import com.retrocam.logic.Countdown
 import com.retrocam.logic.LensMapping
 import com.retrocam.logic.ShutterGate
 import com.retrocam.logic.StrengthMath
 import com.retrocam.profiles.CameraProfile
+import com.retrocam.profiles.FlareMode
+import com.retrocam.profiles.GrainLevel
+import com.retrocam.profiles.LeakMode
+import kotlin.math.roundToInt
 import com.retrocam.profiles.EffectToggles
 import com.retrocam.profiles.LensKind
 import com.retrocam.logic.ExposureLogic
@@ -69,9 +76,15 @@ data class CameraScreenState(
     val selected: CameraProfile? get() = profiles.getOrNull(selectedIndex)
 }
 
+/** The print of the last shot. [picture] arrives when the film is developed; until then the paper is blank. */
+data class PrintJob(val id: Long, val profile: CameraProfile, val portrait: Boolean, val degrees: Float, val picture: ImageBitmap? = null)
+
 /** One-shot things the UI shows and forgets. */
 sealed interface UiEvent {
     data object ScreenFlash : UiEvent
+
+    /** The shutter fired: play the blades. */
+    data object Shutter : UiEvent
     data class Message(@StringRes val res: Int) : UiEvent
 }
 
@@ -103,7 +116,14 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
     private val exposureEv = MutableStateFlow(0f)
     private val events = Channel<UiEvent>(Channel.BUFFERED)
 
+    private val _print = MutableStateFlow<PrintJob?>(null)
+
+    /** Newest print on its way out of the camera; null when there is none or the animation is off. */
+    val print: StateFlow<PrintJob?> = _print
+    private var printId = 0L
+
     private val gate = ShutterGate()
+    private val captureWait = CaptureWait()
     private var countdownJob: Job? = null
     private var pinchBase: Float? = null
 
@@ -146,8 +166,12 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
         _transient.update { it.copy(thumbnail = uri) }
     }
 
+    /** Suspends while a photo is being exposed; call it before leaving the viewfinder. */
+    suspend fun awaitCapture() = captureWait.untilIdle()
+
     /** The gallery is opening: release the camera (it rebinds when the camera screen returns). */
     fun releaseCamera() {
+        _print.value = null // do not replay it when the gallery closes
         cancelTimer()
         bound.value = false
         safely { controller.unbind() }
@@ -297,9 +321,9 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
         update { it.copy(flash = next) }
     }
     fun toggleFilmFlash() = update { it.copy(filmFlash = !it.filmFlash) }
-    fun cycleGrain() = update { it.copy(grain = it.grain.cycleNext()) }
-    fun cycleFlare() = update { it.copy(flare = it.flare.cycleNext()) }
-    fun cycleLeaks() = update { it.copy(leaks = it.leaks.cycleNext()) }
+    fun setGrain(level: GrainLevel) = update { it.copy(grain = level) }
+    fun setFlare(mode: FlareMode) = update { it.copy(flare = mode) }
+    fun setLeaks(mode: LeakMode) = update { it.copy(leaks = mode) }
     fun toggleDateStamp() = update { it.copy(dateStamp = !it.dateStamp) }
     fun cycleTimer() = update { it.copy(timer = it.timer.cycleNext()) }
     fun setShutterSound(on: Boolean) = update { it.copy(shutterSound = on) }
@@ -309,6 +333,13 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
     fun setFrameOption(on: Boolean) = update { it.copy(frameOption = on) }
     fun setExifLocation(on: Boolean) = update { it.copy(exifLocation = on) }
     fun setZoomUnlocked(on: Boolean) = update { it.copy(zoomUnlocked = on) }
+    fun setCaptureAnimation(on: Boolean) {
+        update { it.copy(captureAnimation = on) }
+        if (!on) _print.value = null
+    }
+
+    /** The print [id] has reached the tray (or was tapped). */
+    fun printDone(id: Long) = _print.update { if (it?.id == id) null else it }
     fun setMirrorFront(on: Boolean) = update { it.copy(mirrorFront = on) }
 
     fun switchFacing() {
@@ -433,9 +464,15 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
         val flashOn = !screenFlash && settings.flash == FlashMode.ON && camera.hasFlashUnit // unit flash: brief white blink
         val bright = highlight.value
         container.shutterFeedback.click(settings.shutterSound)
+        val job = ++printId
+        if (settings.captureAnimation) {
+            events.trySend(UiEvent.Shutter)
+            val turned = uiRotationDegrees.value
+            _print.value = PrintJob(job, profile, portrait = (turned / 90f).roundToInt() % 2 == 0, degrees = turned)
+        }
         if (flashOn) events.trySend(UiEvent.ScreenFlash)
 
-        viewModelScope.launch {
+        val capture = viewModelScope.launch {
             val frame = try {
                 controller.capture()
             } catch (e: CancellationException) {
@@ -444,10 +481,12 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
             } catch (t: Throwable) {
                 Log.e(TAG, "capture failed", t)
                 gate.captureFailed()
+                printDone(job)
                 message(R.string.msg_capture_failed)
                 return@launch
             }
             gate.captureFinished()
+            update { it.copy(shotCount = it.shotCount + 1) } // only an exposed frame moves the counter
             publishSaving()
             if (!flashOn && !screenFlash && frame.flashFired) events.trySend(UiEvent.ScreenFlash) // Auto flash decided to fire
 
@@ -455,13 +494,20 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
             container.appScope.launch {
                 try {
                     val location = if (settings.exifLocation) withContext(Dispatchers.IO) { container.locationProvider.lastKnown() } else null
-                    val uri = pipeline.process(ShotRequest(frame, profile, settings, bright, location))
+                    val uri = pipeline.process(
+                        ShotRequest(frame, profile, settings, bright, location),
+                        onPreview = if (!settings.captureAnimation) null else { bmp ->
+                            _print.update { if (it?.id == job) it.copy(picture = bmp.asImageBitmap()) else it }
+                        },
+                    )
                     _transient.update { it.copy(thumbnail = uri) }
                     container.photoLibrary.notifyChanged()
                 } catch (e: CancellationException) {
                     throw e
                 } catch (t: Throwable) {
                     Log.e(TAG, "save failed", t)
+                    printDone(job)
+                    update { it.copy(shotCount = (it.shotCount - 1).coerceAtLeast(0)) }
                     message(R.string.msg_save_failed)
                 } finally {
                     withContext(NonCancellable + Dispatchers.Main) {
@@ -471,6 +517,7 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
                 }
             }
         }
+        captureWait.track(capture)
     }
 
     private fun publishSaving() = _transient.update { it.copy(saving = gate.processing) }

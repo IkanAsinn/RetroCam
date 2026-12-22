@@ -220,6 +220,7 @@ internal class FilmProgram(external: Boolean) {
         GLES30.glUniform1f(loc("uTopDown"), if (topDown) 1f else 0f)
         GLES30.glUniformMatrix4fv(loc("uTexMat"), 1, false, texMatrix, 0)
         GLES30.glUniform1i(loc("uSeed"), seed)
+        GLES30.glUniform1i(loc("uShotSeed"), p.seed)
 
         for ((name, v) in FilmUniforms.compute(p, outW, outH, lutSize)) {
             when (v.size) {

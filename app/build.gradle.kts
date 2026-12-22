@@ -11,8 +11,8 @@ android {
         applicationId = "com.retrocam"
         minSdk = 28
         targetSdk = 36
-        versionCode = 8
-        versionName = "0.8.0"
+        versionCode = 9
+        versionName = "0.9.0"
     }
 
     // Release signing only when all four env vars are present; otherwise release stays unsigned.

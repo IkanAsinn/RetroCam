@@ -58,7 +58,7 @@ def render(dump_dir, profile, flash, img, tile=1024, overrides=None, shader_dir=
         with open(lut, "wb") as f:
             f.write(lut_raw(os.path.join(dump_dir, "luts", profile + ".png")))
         with open(uni, "w") as f:
-            f.write("uSeed %d\n" % d["seed"])
+            f.write("uSeed %d\nuShotSeed %d\n" % (d["seed"], d["seed"]))
             for k, v in u.items():
                 f.write(k + " " + " ".join(repr(float(x)) for x in v) + "\n")
         subprocess.check_call([BIN, os.path.join(shader_dir, "film.vert"), os.path.join(shader_dir, "film_2d.frag"),
@@ -86,7 +86,7 @@ def render_film(dump_dir, profile, film, image, img, tile=1024, overrides=None):
         with open(lut, "wb") as f:
             f.write(lut_raw(os.path.join(dump_dir, "luts", profile + ".png")))
         with open(uni, "w") as f:
-            f.write("uSeed %d\n" % d["seed"])
+            f.write("uSeed %d\nuShotSeed %d\n" % (d["seed"], d["seed"]))
             for k, v in u.items():
                 f.write(k + " " + " ".join(repr(float(x)) for x in v) + "\n")
         subprocess.check_call([BIN, os.path.join(dump_dir, "film.vert"), os.path.join(dump_dir, "film_2d.frag"),

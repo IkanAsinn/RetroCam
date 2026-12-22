@@ -68,23 +68,25 @@ class Look:
     highlight: Optional[Tuple[str, float]] = None
     mono: Optional[Tuple[float, float, float]] = None          # B&W channel mix (weights sum ~1)
     band_width: float = 45.0
+    density: float = 0.18      # dye density: saturated colours print darker, as in real emulsions (0 for sensors and tape)
+    hi_desat: float = 0.35     # colour fades out towards paper white
 
 
 def C(**kw) -> Curve:
     return Curve(**kw)
 
 
-# Order = PRD table order. Hue centres: red 0, orange 30, yellow 60, green 120, cyan 180, blue 240, magenta 300.
+# Order = index.json order. Hue centres: red 0, orange 30, yellow 60, green 120, cyan 180, blue 240, magenta 300.
 LOOKS: Dict[str, Look] = {
     # ---------------- Disposables ----------------
-    "gold_snap": Look(  # Kodak single-use scan: cream-yellow neutrals, olive-brown lifted shadows, punchy reds
-        gains=(0.99, 1.0, 0.95), curve=C(k=2.3, lift=0.04, white=0.98), sat=1.04,
-        sat_bands={0: 1.15, 30: 1.0, 60: 1.05, 120: 0.8, 180: 1.05, 240: 1.1}, hue_shifts=[(120, 40, -16)],
-        shadow=("#787646", 0.22), highlight=("#FFF1C8", 0.12)),
-    "power_800": Look(  # gold_snap family at 800: harder, muddier shadows, a touch more yellow-brown
-        gains=(0.99, 0.995, 0.94), curve=C(k=3.1, gamma=1.07, lift=0.04, white=0.98), sat=1.04,
-        sat_bands={0: 1.15, 30: 1.0, 60: 1.05, 120: 0.8, 180: 1.0, 240: 1.05}, hue_shifts=[(120, 40, -16)],
-        shadow=("#6E6234", 0.30), highlight=("#FFF1C8", 0.12)),
+    "gold_snap": Look(  # drugstore single-use, 400-class: golden neutrals, olive-brown lifted shadows, punchy reds, olive foliage
+        gains=(1.015, 1.0, 0.915), curve=C(k=2.4, lift=0.045, white=0.975), sat=1.06,
+        sat_bands={0: 1.15, 30: 1.05, 60: 1.1, 120: 0.8, 240: 0.95}, hue_shifts=[(120, 45, -18), (225, 35, -8)],
+        shadow=("#787246", 0.24), highlight=("#FFEBB4", 0.20)),
+    "power_800": Look(  # the same family at 800: harder, muddier, browner shadows
+        gains=(1.02, 0.995, 0.90), curve=C(k=3.4, gamma=1.08, lift=0.045, white=0.97), sat=1.0,
+        sat_bands={0: 1.15, 60: 1.05, 120: 0.75}, hue_shifts=[(120, 45, -20)],
+        shadow=("#6E5A34", 0.34), highlight=("#FFE6AA", 0.20)),
     "green_snap": Look(  # Fuji single-use scan: olive-green blacks and mid greys, warm-pink highlights and skin
         gains=(0.925, 1.0, 0.95), curve=C(k=2.4, lift=0.03, white=0.985), sat=0.97,
         sat_bands={0: 1.15, 30: 1.08, 60: 1.0, 120: 0.95, 240: 0.85}, hue_shifts=[(240, 35, -14)],
@@ -92,9 +94,9 @@ LOOKS: Dict[str, Look] = {
     "mono_snap": Look(  # B&W, punchy mids
         mono=(0.34, 0.50, 0.16), curve=C(k=3.4, lift=0.03, white=0.985),
         shadow=("#7A6040", 0.08), highlight=("#FFF4E0", 0.05)),
-    "pop_simple": Look(  # saturated, warm, high contrast
-        gains=(1.04, 1.0, 0.93), curve=C(k=4.2, gamma=1.03), sat=1.28,
-        sat_bands={0: 1.2, 60: 1.15, 240: 1.25, 300: 1.25},
+    "pop_simple": Look(  # saturated, warm, high contrast, violet shadows
+        gains=(1.04, 1.0, 0.93), curve=C(k=3.9, gamma=1.02), sat=1.22,
+        sat_bands={0: 1.15, 60: 1.15, 240: 1.2, 300: 1.2},
         shadow=("#5B3CC0", 0.30), highlight=("#FFC0A0", 0.12)),
     "lebox_red": Look(  # red-leaning, warm, saturated reds
         gains=(1.09, 0.96, 0.86), mix=(1, 0.05, 0, 0.04, 1, 0, 0.0, 0.1, 1),
@@ -106,18 +108,18 @@ LOOKS: Dict[str, Look] = {
         sat_bands={0: 0.8, 30: 0.8},
         shadow=("#00909E", 0.55), highlight=("#8FDCFF", 0.22)),
     # ---------------- Point-and-shoot compacts ----------------
-    "classic_200": Look(  # warm golden, slightly yellow highlights
-        gains=(1.02, 1.01, 0.91), curve=C(k=2.0, lift=0.02, white=0.985), sat=1.04,
-        sat_bands={0: 1.05, 30: 1.0},
-        shadow=("#A07A40", 0.12), highlight=("#FFE040", 0.32)),
-    "studio_400": Look(  # soft pastel, accurate warm skin, low contrast
-        gains=(1.02, 1.0, 0.975), curve=C(k=0.9, lift=0.045, white=0.985), sat=0.88,
-        sat_bands={120: 0.8, 240: 0.85}, hue_shifts=[(120, 40, -8)],
-        shadow=("#78A898", 0.20), highlight=("#FFD2B0", 0.14)),
-    "vivid_100": Look(  # high saturation, deep blues, crisp
-        gains=(1.0, 1.0, 1.025), curve=C(k=3.4, pivot=0.48, gamma=1.04), sat=1.42,
-        sat_bands={240: 1.5, 180: 1.3, 0: 1.25, 120: 1.1},
-        shadow=("#1E3C8C", 0.18)),
+    "classic_200": Look(  # sunny consumer 200: warm and yellow, medium contrast, blues lean to teal
+        gains=(1.03, 1.005, 0.89), curve=C(k=2.3, lift=0.022, white=0.985), sat=1.08,
+        sat_bands={0: 1.1, 30: 1.05, 60: 1.15, 240: 0.9}, hue_shifts=[(120, 45, -14), (225, 35, -10)],
+        shadow=("#8A6E40", 0.14), highlight=("#FFE680", 0.24)),
+    "studio_400": Look(  # portrait 400: peach skin, golden yellows, olive foliage, blues a little teal, long soft tones
+        gains=(1.03, 1.0, 0.955), curve=C(k=1.1, gamma=0.97, lift=0.04, white=0.985), sat=0.94,
+        sat_bands={0: 0.95, 30: 1.05, 120: 0.75, 240: 0.85}, hue_shifts=[(120, 45, -18), (60, 25, -6), (225, 40, -12), (0, 25, 5)],
+        shadow=("#78A098", 0.14), highlight=("#FFD8B4", 0.18)),
+    "vivid_100": Look(  # finest-grain vivid negative: clean, crisp, strong reds and blues, cool shadows
+        gains=(1.0, 0.995, 1.02), curve=C(k=3.2, pivot=0.49, gamma=1.02), sat=1.3,
+        sat_bands={240: 1.25, 180: 1.15, 0: 1.2, 120: 1.05}, hue_shifts=[(210, 35, 6)], hi_desat=0.25,
+        shadow=("#1E4C8C", 0.18)),
     "street_400": Look(  # greenish, crisp, cool shadows
         gains=(0.965, 1.015, 0.985), curve=C(k=3.0, lift=0.025), sat=1.04,
         sat_bands={120: 1.2, 60: 1.1}, hue_shifts=[(60, 30, 10)],
@@ -134,15 +136,23 @@ LOOKS: Dict[str, Look] = {
         gains=(1.025, 1.0, 0.955), curve=C(k=4.2, pivot=0.46, gamma=1.08, white=0.99), sat=1.04,
         sat_bands={0: 1.1, 30: 1.05, 240: 0.95},
         shadow=("#1E4C6A", 0.18), highlight=("#FFD9A0", 0.12)),
+    "faded_70s": Look(  # forty years in an album: yellow stain, magenta-brown blacks, cyan dye gone
+        gains=(1.06, 0.98, 0.86), curve=C(k=1.0, gamma=0.94, lift=0.12, white=0.93), sat=0.72,
+        sat_bands={180: 0.6, 240: 0.6, 120: 0.75}, hue_shifts=[(120, 45, -26), (225, 40, -20)],
+        shadow=("#96503C", 0.42), highlight=("#FFE296", 0.40)),
     # ---------------- Instant ----------------
-    "instant_square": Look(  # Instax Square: same film as the Mini, a touch softer in tone
-        gains=(0.995, 1.0, 1.012), curve=C(k=3.0, gamma=0.94, lift=0.006, white=1.0), sat=1.1,
-        sat_bands={0: 1.1, 120: 0.95, 180: 1.1, 240: 1.05, 300: 1.1}, hue_shifts=[(28, 20, -6)],
-        shadow=("#3A3A5A", 0.08), highlight=("#F4F8FF", 0.05)),
-    "instant_mini": Look(  # Instax Mini: vivid, high-key, punchy, dense shadows, highlights blow early
-        gains=(0.995, 1.0, 1.012), curve=C(k=3.4, gamma=0.92, lift=0.005, white=1.0), sat=1.14,
+    "instant_square": Look(  # square instant: the Mini's film, but calmer and warmer, with a lifted toe
+        gains=(1.015, 1.0, 0.985), curve=C(k=2.5, gamma=0.95, lift=0.028, white=0.985), sat=1.0,
+        sat_bands={0: 1.08, 120: 0.92, 180: 1.05, 240: 1.0, 300: 1.05}, hue_shifts=[(28, 20, -4)],
+        shadow=("#3A4A5A", 0.10), highlight=("#FFF6E4", 0.08)),
+    "instant_mini": Look(  # Instax Mini: vivid, high-key, punchy, cool, dense shadows, highlights blow early
+        gains=(0.99, 1.0, 1.02), curve=C(k=3.7, gamma=0.90, lift=0.005, white=1.0), sat=1.18,
         sat_bands={0: 1.1, 120: 0.95, 180: 1.15, 240: 1.05, 300: 1.1}, hue_shifts=[(28, 20, -6)],
         shadow=("#3A3A5A", 0.08), highlight=("#F4F8FF", 0.05)),
+    "instant_classic": Look(  # integral film of the 70s: creamy, low contrast, green-cyan shadows, warm muted colour
+        gains=(1.03, 1.0, 0.92), curve=C(k=1.5, gamma=0.98, lift=0.085, white=0.94), sat=0.84,
+        sat_bands={0: 1.05, 30: 1.05, 240: 0.8, 120: 0.85}, hue_shifts=[(225, 45, -20), (120, 40, -10)],
+        shadow=("#3C7878", 0.34), highlight=("#FFE6A0", 0.32)),
     # ---------------- Black and white ----------------
     "grit_400": Look(  # high contrast, deep blacks, dramatic skies
         mono=(0.46, 0.42, 0.12), curve=C(k=6.2, gamma=1.14, white=1.0),
@@ -150,16 +160,35 @@ LOOKS: Dict[str, Look] = {
     "silver_100": Look(  # smooth tones, gentle contrast, cool silver
         mono=(0.27, 0.61, 0.12), curve=C(k=1.5, lift=0.015, white=0.985),
         shadow=("#7C94C0", 0.12), highlight=("#FFFFFF", 0.0)),
+    "grit_3200": Look(  # available-light 3200: open shadows, greyish blacks, soft shoulder; the grain does the rest
+        mono=(0.36, 0.48, 0.16), curve=C(k=2.3, gamma=0.94, lift=0.07, white=0.965),
+        shadow=("#6E6660", 0.06), highlight=("#FFFFFF", 0.0)),
+    "plate_1900": Look(  # orthochromatic glass plate, sepia toned: blind to red, pale skies
+        mono=(0.06, 0.52, 0.42), curve=C(k=2.6, gamma=1.0, lift=0.06, white=0.95),
+        shadow=("#8A5A30", 0.34), highlight=("#FFE0B0", 0.30)),
     # ---------------- Slide and cinema ----------------
-    "slide_100": Look(  # very saturated, deep blacks, punchy greens
-        gains=(1.01, 1.0, 1.0), curve=C(k=4.6, gamma=1.08, white=1.0), sat=1.55,
-        sat_bands={120: 1.55, 90: 1.3, 240: 1.35, 0: 1.25, 60: 1.1}, hue_shifts=[(100, 30, 8)],
-        shadow=("#0F2A55", 0.12)),
-    "night_800t": Look(  # tungsten-balanced cool, teal shadows, warm light sources
-        gains=(0.88, 1.0, 1.12), mix=(1, 0, 0, 0, 1, 0.06, 0, 0.08, 1),
-        curve=C(k=3.1, gamma=1.04, lift=0.035, white=0.985), sat=1.05,
-        sat_bands={30: 1.2, 0: 1.15}, hue_shifts=[(120, 40, 14)],
-        shadow=("#00A6A0", 0.55), highlight=("#FFAA66", 0.18)),
+    "slide_100": Look(  # landscape slide film: most saturated, dense blacks, lush greens, purple-leaning blues
+        gains=(1.015, 0.995, 1.0), curve=C(k=4.4, gamma=1.06, white=1.0), sat=1.32,
+        sat_bands={120: 1.08, 240: 0.95, 0: 1.12, 60: 1.1}, hue_shifts=[(100, 35, 8), (225, 35, 8)], density=0.24, hi_desat=0.2,
+        shadow=("#1A1F55", 0.14)),
+    "chrome_64": Look(  # the classic reversal film: dense blacks, solid restrained reds, warm lights, olive greens
+        gains=(1.025, 0.995, 0.965), curve=C(k=3.7, pivot=0.49, gamma=1.03, lift=0.004), sat=1.08,
+        sat_bands={0: 1.2, 30: 1.05, 60: 1.12, 120: 0.75, 180: 0.9, 240: 0.95},
+        hue_shifts=[(120, 45, -14), (205, 40, 10), (0, 25, 5)], density=0.30, hi_desat=0.25,
+        shadow=("#3C2830", 0.12), highlight=("#FFECD0", 0.14)),
+    "cinema_250": Look(  # daylight cinema negative on print stock: teal shadows, warm skin, gentle shoulder
+        gains=(1.01, 1.0, 0.97), curve=C(k=2.7, pivot=0.47, lift=0.03, white=0.96), sat=0.96,
+        sat_bands={30: 1.15, 0: 1.05, 120: 0.75, 240: 0.85, 300: 0.8}, hue_shifts=[(225, 45, -20), (120, 45, 10), (60, 25, -10)],
+        shadow=("#1E7882", 0.36), highlight=("#FFD6A0", 0.24)),
+    "super_8": Look(  # home movie reversal film: amber lights, brown blacks, strong reds
+        gains=(1.06, 1.0, 0.86), curve=C(k=3.3, gamma=0.98, lift=0.04, white=0.965), sat=1.12,
+        sat_bands={0: 1.25, 30: 1.1, 120: 0.8, 240: 0.8}, hue_shifts=[(120, 45, -20), (225, 40, -18)],
+        shadow=("#78401E", 0.26), highlight=("#FFD890", 0.36)),
+    "night_800t": Look(  # tungsten cinema stock: cool in daylight, teal shadows, amber lamps
+        gains=(0.88, 1.0, 1.10), mix=(1, 0, 0, 0, 1, 0.06, 0, 0.08, 1),
+        curve=C(k=2.6, gamma=1.0, lift=0.04, white=0.985), sat=1.0,
+        sat_bands={30: 1.25, 0: 1.15}, hue_shifts=[(120, 40, 14), (225, 35, -14)],
+        shadow=("#00909E", 0.45), highlight=("#FFB478", 0.20)),
     "cross_process": Look(  # slide film in C-41: yellow-green highlights, cyan-blue shadows
         gains=(1.0, 1.0, 1.0), curve=C(k=2.0),
         rc=C(k=6.0, pivot=0.52, gamma=1.06), gc=C(k=3.5, pivot=0.5, gamma=0.95, white=1.0),
@@ -184,6 +213,39 @@ LOOKS: Dict[str, Look] = {
         sat_bands={240: 1.2},
         hue_shifts=[(105, 70, 178), (225, 32, -48), (255, 25, -50)],
         shadow=("#4A2C7A", 0.22), highlight=("#FFE6F2", 0.10)),
+    "turquoise_100": Look(  # colour-swap film: warm things turn blue, blue skies turn amber, foliage goes emerald
+        gains=(0.96, 1.0, 1.0), curve=C(k=2.4, lift=0.025), sat=1.08,
+        hue_shifts=[(20, 62, 178), (225, 50, 178), (112, 40, 38)],
+        shadow=("#00707A", 0.30), highlight=("#E6FFF4", 0.14)),
+    "infra_color": Look(  # false-colour infrared: living foliage turns crimson-pink, skies go deep teal
+        gains=(1.0, 1.0, 1.0), mix=(0.78, 0.30, 0, 0.06, 1, 0, 0, 0, 1), curve=C(k=3.0, gamma=1.0, lift=0.015), sat=1.3,
+        sat_bands={100: 1.5, 240: 1.05}, hue_shifts=[(100, 75, -118), (225, 40, -24)],
+        shadow=("#143C50", 0.22), highlight=("#FFF0EC", 0.10)),
+    "metro_400": Look(  # muted city stock: drained colour, hard dark tones, faint cool-olive cast
+        gains=(0.99, 1.0, 0.975), curve=C(k=3.5, gamma=1.04, lift=0.02, white=0.975), sat=0.56,
+        sat_bands={0: 1.25, 30: 1.1, 120: 0.85}, hue_shifts=[(120, 45, -14)],
+        shadow=("#32505A", 0.16), highlight=("#F4F0DC", 0.14)),
+    "redscale_200": Look(  # film exposed through its back: everything between blood red and amber
+        gains=(1.0, 1.0, 1.0), mix=(0.72, 0.22, 0.06, 0.42, 0.50, 0.08, 0.30, 0.45, 0.25),
+        rc=C(k=2.2, gamma=0.62), gc=C(k=2.8, gamma=1.22, lift=0.01, white=0.90), bc=C(k=2.2, gamma=1.75, lift=0.02, white=0.52), sat=1.0,
+        shadow=("#8C1E0A", 0.36), highlight=("#FFC850", 0.20), density=0.05, hi_desat=0.0),
+    # ---------------- Early digital and tape (sensors: no dye density, no paper shoulder) ----------------
+    "digicam_ccd": Look(  # year-2003 compact: cool white balance, cyan skies, magenta-pink skin, clipped at both ends
+        gains=(1.0, 0.995, 1.05), curve=C(k=3.8, pivot=0.45, gamma=0.98), sat=1.14,
+        sat_bands={0: 1.1, 180: 1.2, 240: 1.2}, hue_shifts=[(225, 40, -10), (25, 25, -8)], density=0.0, hi_desat=0.0,
+        shadow=("#28325A", 0.16), highlight=("#F0F6FF", 0.10)),
+    "pocket_phone": Look(  # VGA flip phone: washed out, green-yellow haze, grey blacks
+        gains=(0.98, 1.02, 0.93), curve=C(k=1.8, gamma=0.94, lift=0.075, white=0.94), sat=0.76,
+        sat_bands={240: 0.8}, density=0.0, hi_desat=0.1,
+        shadow=("#506440", 0.24), highlight=("#F6FFE0", 0.20)),
+    "camcorder_vhs": Look(  # home tape: milky blacks, violet shadows, hot reds, soft whites
+        gains=(1.02, 0.985, 1.01), curve=C(k=1.7, gamma=0.98, lift=0.07, white=0.94), sat=1.12,
+        sat_bands={0: 1.35, 30: 1.1, 240: 1.15}, density=0.0, hi_desat=0.0,
+        shadow=("#46328C", 0.24), highlight=("#FFF0DC", 0.16)),
+    "camcorder_dv": Look(  # early-2000s digital tape: electronic contrast, cool green-cyan cast
+        gains=(0.965, 1.01, 1.01), curve=C(k=3.0, gamma=0.98, lift=0.02, white=0.99), sat=1.02,
+        sat_bands={0: 1.1, 120: 1.1}, density=0.0, hi_desat=0.0,
+        shadow=("#1E505A", 0.20), highlight=("#F0FFFA", 0.12)),
 }
 
 NAMES = {
@@ -194,7 +256,11 @@ NAMES = {
     "instant_mini": "Instant Mini", "grit_400": "Grit 400", "silver_100": "Silver 100",
     "slide_100": "Slide 100", "night_800t": "Night 800T", "cross_process": "Cross Process",
     "plastic_120": "Plastic 120", "expired_90s": "Expired 90s", "half_frame": "Half Frame",
-    "purple_haze": "Purple Haze",
+    "purple_haze": "Purple Haze", "faded_70s": "Faded 70s", "instant_classic": "Instant Classic", "grit_3200": "Grit 3200",
+    "plate_1900": "Plate 1900", "chrome_64": "Chrome 64", "cinema_250": "Cinema 250", "super_8": "Reel 8",
+    "turquoise_100": "Turquoise 100", "infra_color": "Infra Color", "metro_400": "Metro 400",
+    "redscale_200": "Redscale 200", "digicam_ccd": "Digicam 03", "pocket_phone": "Flip Phone",
+    "camcorder_vhs": "Tape 88", "camcorder_dv": "Mini DV",
 }
 
 
@@ -262,6 +328,26 @@ def chroma_ops(rgb, look: Look):
     return np.stack([r, g, b], 1)
 
 
+def fit_gamut(rgb):
+    """Eases over-saturated colours back into 0..1 along their own hue instead of clipping channels (no neon patches)."""
+    y = np.clip(rgb @ LUMA, 0.0, 1.0)[:, None]
+    d = rgb - y
+    room = np.where(d > 0, 1.0 - y, y)
+    t = (np.abs(d) / np.maximum(room, 1e-6)).max(1, keepdims=True)
+    knee = 0.8
+    soft = knee + (1 - knee) * (1 - np.exp(-(t - knee) / (1 - knee)))
+    k = np.where(t > knee, soft / np.maximum(t, 1e-6), 1.0)
+    return y + d * k
+
+
+def dye_density(rgb, look: Look):
+    chroma = rgb.max(1) - rgb.min(1)
+    y = np.clip(rgb @ LUMA, 0, 1)
+    fade = 1.0 - look.hi_desat * smoothstep(0.70, 1.0, y)
+    out = y[:, None] + (rgb - y[:, None]) * fade[:, None]
+    return out * (1.0 - look.density * smoothstep(0.08, 0.9, chroma))[:, None]
+
+
 def split_tone(rgb, look: Look):
     y = np.clip(rgb @ LUMA, 0, 1)[:, None]
     out = rgb
@@ -291,6 +377,7 @@ def apply_look(rgb: np.ndarray, look: Look) -> np.ndarray:
         if c is not None:
             x[:, i] = apply_curve(x[:, i], c)
     x = chroma_ops(x, look)
+    x = dye_density(fit_gamut(x), look)
     x = split_tone(np.clip(x, 0, 1), look)
     return np.clip(x, 0, 1)
 
@@ -489,4 +576,4 @@ def build_all(ids: Optional[List[str]] = None, sheet: bool = True):
 
 if __name__ == "__main__":
     only = sys.argv[1:]
-    build_all(only or None, sheet=not only)   # the contact sheet needs all 25 PNGs
+    build_all(only or None, sheet=not only)   # the contact sheet needs every PNG

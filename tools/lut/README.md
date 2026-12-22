@@ -4,7 +4,7 @@
 
 ```
 pip install numpy pillow
-python3 tools/lut/generate_luts.py            # all 25 types
+python3 tools/lut/generate_luts.py            # all 40 types
 python3 tools/lut/generate_luts.py gold_snap  # just one (no contact sheet)
 ```
 

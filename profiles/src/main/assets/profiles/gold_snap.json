@@ -9,7 +9,7 @@
   "saturation": 1.0,
   "grain": {
     "amount": 0.5,
-    "size": 1.7
+    "size": 1.5
   },
   "vignette": {
     "strength": 0.33,
@@ -20,7 +20,7 @@
     "tint": "#FF3A1A"
   },
   "chromaticAberration": 0.675,
-  "edgeSoftness": 0.225,
+  "edgeSoftness": 0.28,
   "flash": {
     "hotspotSize": 0.35,
     "falloff": 0.85,
@@ -58,7 +58,10 @@
   },
   "card": {
     "body": "DISPOSABLE",
-    "bodyColor": "#E8B53A",
-    "accentColor": "#D9402A"
-  }
+    "bodyColor": "#E8B021",
+    "accentColor": "#D9402A",
+    "material": "CARD"
+  },
+  "bloom": 0.22,
+  "dust": 0.05
 }

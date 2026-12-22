@@ -1,0 +1,67 @@
+{
+  "id": "redscale_200",
+  "name": "Redscale 200",
+  "family": "TOY",
+  "release": "1.0",
+  "exposureEv": 0.0,
+  "blackLift": 0.0,
+  "contrast": 1.0,
+  "saturation": 1.0,
+  "grain": {
+    "amount": 0.55,
+    "size": 1.7
+  },
+  "vignette": {
+    "strength": 0.36,
+    "softness": 0.7
+  },
+  "halation": {
+    "strength": 0.2,
+    "tint": "#FF5010"
+  },
+  "chromaticAberration": 0.6,
+  "edgeSoftness": 0.2,
+  "flash": {
+    "hotspotSize": 0.5,
+    "falloff": 0.6,
+    "kelvin": 5000.0,
+    "strength": 0.75,
+    "gels": [],
+    "backgroundDrop": 0.5
+  },
+  "flareStyle": "WARM",
+  "frame": "FULL",
+  "dateStampColor": "#FF8A1F",
+  "randomColorShift": 0,
+  "leakBias": 0.3,
+  "bloom": 0.2,
+  "dust": 0.1,
+  "lens": {
+    "ULTRA_WIDE": {
+      "vignette": 1.5,
+      "edgeSoftness": 1.6,
+      "chromaticAberration": 1.6
+    },
+    "MAIN": {
+      "vignette": 1.0,
+      "edgeSoftness": 1.0,
+      "chromaticAberration": 1.0
+    },
+    "TELE": {
+      "vignette": 0.6,
+      "edgeSoftness": 0.7,
+      "chromaticAberration": 0.6
+    },
+    "FRONT": {
+      "vignette": 1.0,
+      "edgeSoftness": 1.0,
+      "chromaticAberration": 1.0
+    }
+  },
+  "card": {
+    "body": "TOY",
+    "bodyColor": "#B8321E",
+    "accentColor": "#F2A63C",
+    "material": "PEBBLE"
+  }
+}

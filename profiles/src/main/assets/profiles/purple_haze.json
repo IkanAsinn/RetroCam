@@ -2,14 +2,14 @@
   "id": "purple_haze",
   "name": "Purple Haze",
   "family": "TOY",
-  "release": "1.1",
+  "release": "1.0",
   "exposureEv": 0.0,
   "blackLift": 0.02,
   "contrast": 1.1,
   "saturation": 1.05,
   "grain": {
-    "amount": 0.45,
-    "size": 1.6
+    "amount": 0.42,
+    "size": 1.5
   },
   "vignette": {
     "strength": 0.18,
@@ -58,6 +58,7 @@
   "card": {
     "body": "TOY",
     "bodyColor": "#7C4DBA",
-    "accentColor": "#3CC9B8"
+    "accentColor": "#3CC9B8",
+    "material": "SOFT"
   }
 }

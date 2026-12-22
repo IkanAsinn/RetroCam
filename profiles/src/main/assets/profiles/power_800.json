@@ -8,8 +8,8 @@
   "contrast": 1.15,
   "saturation": 1.0,
   "grain": {
-    "amount": 0.8,
-    "size": 2.3
+    "amount": 0.78,
+    "size": 1.9
   },
   "vignette": {
     "strength": 0.27,
@@ -59,6 +59,9 @@
   "card": {
     "body": "DISPOSABLE",
     "bodyColor": "#D9552B",
-    "accentColor": "#F2C14E"
-  }
+    "accentColor": "#F2C14E",
+    "material": "CARD"
+  },
+  "bloom": 0.18,
+  "dust": 0.05
 }

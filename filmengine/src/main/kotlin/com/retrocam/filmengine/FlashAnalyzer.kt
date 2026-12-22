@@ -28,8 +28,8 @@ object FlashAnalyzer {
             val h = small.height
             val px = IntArray(w * h)
             small.getPixels(px, 0, w, 0, 0, w, h)
-            val illum = IllumMapper.fromArgb(px, w, h)
             val faces = detectFaces(small)
+            val illum = IllumMapper.fromArgb(px, w, h, faces = faces)
             Result(FlashSubject.fromFaces(faces), illum, faces)
         } catch (t: Throwable) {
             null

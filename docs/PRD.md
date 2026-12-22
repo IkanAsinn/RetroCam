@@ -4,12 +4,12 @@ _Source: Claude Docs PRD, 2026-11-13. This is a copy for the coding agents; the 
 
 ## Overview
 
-RetroCam is a free-feeling, one-screen Android camera that makes every photo look like it came from a disposable or point-and-shoot film camera. Users pick a camera type (20 at launch), point, shoot, and get a finished film-look photo in the gallery — no editing step, no watermark.
+RetroCam is a free-feeling, one-screen Android camera that makes every photo look like it came from a disposable or point-and-shoot film camera. Users pick a camera type (40), point, shoot, and get a finished film-look photo in the gallery — no editing step, no watermark.
 **Problem.** Phone photos look clinical. Existing film-filter apps bury the look behind subscriptions, watermarks, ads or multi-step editors.
 **Goals**
 
 - Shoot-to-saved film look in one tap, with the preview matching the saved photo.
-- 20 camera types at v1.0, each with its own colour, grain, flash and flare character.
+- 40 camera types, each with its own colour, grain, flash and flare character.
 - Works in portrait and landscape with correct photo orientation.
 - Free forever: no watermark, no account, no ads, no in-app purchases, no network permission.
 - Smooth on mid-range phones: 30 fps filtered preview, under 1 s to saved photo.
@@ -43,7 +43,7 @@ The primary user is a casual phone photographer, 16–35, who wants film-style p
 
 ## Camera types
 
-RetroCam ships 20 camera types at v1.0 and 5 more in v1.1, across six families. Each is an original approximation of a film camera's character, not an official profile. In-app names avoid brand and film-stock trademarks in case the app is ever published beyond GitHub; the "Inspired by" column is for the team only.
+RetroCam ships 40 camera types across eight families: the 25 listed first plus the 15 of v0.9 under "Added in v0.9". Each is an original approximation of a film camera's character, not an official profile. In-app names avoid brand and film-stock trademarks in case the app is ever published beyond GitHub; the "Inspired by" column is for the team only.
 
 ### Disposables
 
@@ -98,6 +98,26 @@ RetroCam ships 20 camera types at v1.0 and 5 more in v1.1, across six families. 
 | Plastic 120 | Holga / Diana | Saturated, warm | Medium | None | Square crop, heavy vignette, blurred edges, frequent light leaks | v1.0 |
 | Expired 90s | Expired consumer film | Magenta or cyan shift, fogged blacks, faded | Heavy | Harsh | Random light leaks and dust, colour drift per shot | v1.0 |
 | Half Frame | Kodak Ektar H35 / Olympus Pen | Warm | Medium | Even | Two vertical frames side by side per photo | v1.1 |
+
+### Added in v0.9
+
+| In-app name | Family | Inspired by | Character |
+|---|---|---|---|
+| Faded 70s | Compact | Album prints of the 70s | Yellowed, low contrast, faded dyes |
+| Instant Classic | Instant | Integral film of the 70s | Creamy, green-cyan shadows, warm muted colour |
+| Grit 3200 | Black and white | ISO 3200 film | Very heavy grain, open shadows |
+| Plate 1900 | Black and white | Glass plates | Sepia, dust, soft edges |
+| Chrome 64 | Slide and cinema | Kodachrome-type slides | Deep reds, dense blacks |
+| Cinema 250 | Slide and cinema | Daylight cine negative | Teal shadows, warm skin |
+| Reel 8 | Slide and cinema | Super 8 home movies | Amber, dust, coarse grain |
+| Turquoise 100 | Toy | Colour-shift negative | Warm turns blue, sky turns amber |
+| Infra Color | Toy | Infrared colour film | Foliage turns crimson |
+| Metro 400 | Toy | Muted city film | Desaturated, moody |
+| Redscale 200 | Toy | Film exposed through its back | Blood red to amber |
+| Digicam 03 | Digital | 2003 CCD compact | Clipped, sharpened, hard flash |
+| Flip Phone | Digital | VGA phone camera | Large pixels, chroma noise, blocking |
+| Tape 88 | Tape | VHS camcorder | Chroma bleed, scan lines, noise |
+| Mini DV | Tape | DV camcorder | Sharp video, slight blocking |
 | Purple Haze | LomoChrome Purple | Purple foliage, teal skies | Medium | Even | Colour swap curve | v1.1 |
 
 ### What defines a camera type
@@ -174,11 +194,16 @@ Screen zones (portrait; landscape mirrors to the short edge)
 
 | Zone | Contents |
 |---|---|
-| Top bar | Nine icon toggles that cycle on tap (long-press shows a label): flash (Off / Auto / On; front camera Off / On with the screen as flash; disabled without a flash unit), film flash (independent on/off, ON badge, stacks with a real flash), grain, flare, light leak, date stamp, timer, filter strength, settings. All nine fit a 360dp screen (40dp slots); below 360dp width the bar scrolls sideways instead of hiding toggles |
+| Housing | The whole screen is the body of the selected camera: its material, colour, top and bottom plates, shutter button and display follow the camera type |
+| Display | LCD with camera name, ratio, EV, active effects and a frame counter (1 to 36, then a new roll). Tap opens the camera shelf |
+| Key row | Flash (Off / Auto / On), film flash, timer, date, effects, menu: labelled keys with a lamp that shows what is on; at least 48 dp each on a 320 dp screen |
+| Effects panel | Grain, flare, leaks and strength, each chosen directly; closes 9 s after the last touch |
+| Camera shelf | Sheet with all cameras by family, each with its picture and a one-line description |
+| Capture animation | Shutter over the finder (leaf, curtain, rotary, sensor blink or tape glitch), then a print slides out, develops when the photo is ready and drops into the tray. Never blocks the next shot; can be switched off |
 | Viewfinder | Live filtered preview in a fixed 3:4 box, with a crop mask for 3:2, 16:9 and 1:1 (square types); tap to focus (focus ring with a vertical exposure slider and an AE/AF lock padlock, fading after about 3 s unless locked); long press to focus and lock; vertical drag with the ring showing adjusts exposure; "AE/AF LOCK" pill top-left while locked; pinch to zoom; swipe left/right to change camera type |
 | Ratio, EV and zoom chips | Row above the camera strip: a ratio chip (4:3 · 3:2 · 16:9 · 1:1, tap to cycle; dimmed with the fixed format name on fixed-format cameras), an EV chip (current compensation, e.g. "EV +0.7"; tap opens the exposure slider with the AE/AF lock toggle, replacing the strength row if open; hidden if unsupported), then the lens chips. The ratio chip shows even on single-lens phones. Ratio also available in settings |
-| Camera strip | Horizontal strip of camera cards (icon + in-app name), selected card centred |
-| Bottom bar | Last-shot thumbnail (left), large shutter (centre), front/back switch (right) |
+| Camera strip | Horizontal strip of cameras (picture + in-app name), selected card centred |
+| Bottom bar | Print tray with the last photo (left), shutter (centre), camera shelf and front/back switch (right) |
 | Settings sheet | Opened from a small gear: shutter sound, date format, photo ratio, white frame, mirror front camera photos, EXIF location, zoom unlock, about |
 
 Orientation behaviour
@@ -186,8 +211,8 @@ Orientation behaviour
 - An orientation listener sets the capture rotation, so saved photos are upright in both orientations.
 - No activity restart on rotation, so the camera never re-opens mid-shot.
 Visual style
-- Dark UI so the preview reads true; a single accent colour.
-- Camera cards: flat vector illustrations of each camera body in the app icon's style, drawn in-house as Android vector drawables (original artwork, no brand logos).
+- Skeuomorphic: rendered materials, real light and shadow, printed labels. The finder sits in a neutral black frame so the preview reads true.
+- Cameras: one rendered picture per type (`tools/ui/bake_assets.py`), original designs without brand names or logos.
 - Material 3 components, dynamic colour off (consistent retro look).
 
 Approved card style: one body shape per camera family (disposable, instant, compact, toy), recoloured per camera type; the selected card gets an orange outline.

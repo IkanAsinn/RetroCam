@@ -8,8 +8,8 @@
   "contrast": 1.1,
   "saturation": 1.0,
   "grain": {
-    "amount": 0.45,
-    "size": 1.5
+    "amount": 0.42,
+    "size": 1.4
   },
   "vignette": {
     "strength": 0.15,
@@ -58,6 +58,7 @@
   "card": {
     "body": "COMPACT",
     "bodyColor": "#5F8F6B",
-    "accentColor": "#E8E0C8"
+    "accentColor": "#E8E0C8",
+    "material": "ENAMEL"
   }
 }

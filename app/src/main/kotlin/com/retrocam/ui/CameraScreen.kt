@@ -1,5 +1,26 @@
 package com.retrocam.ui
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.core.view.WindowCompat
+import com.retrocam.CameraScreenState
+import com.retrocam.profiles.LeakMode
+import com.retrocam.ui.skin.BodySkin
+import com.retrocam.ui.skin.LocalSkin
+import com.retrocam.ui.skin.LocalSurface
+import com.retrocam.ui.skin.SurfaceSkin
+import com.retrocam.ui.skin.bodyLight
+import com.retrocam.ui.skin.groove
+import com.retrocam.ui.skin.housing
+import com.retrocam.ui.skin.rememberSkin
 import android.Manifest
 import android.graphics.Bitmap
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -89,6 +110,11 @@ fun CameraScreen(
 
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
+    val shutter = rememberShutterAnimation()
+    val print by viewModel.print.collectAsStateWithLifecycle()
+    var slot by remember { mutableStateOf(Rect.Zero) }
+    var tray by remember { mutableStateOf(Rect.Zero) }
+    var showShelf by remember { mutableStateOf(false) }
     val flashAlpha = remember { Animatable(0f) }
     var showSettings by remember { mutableStateOf(false) }
     var screenFlashShown by remember { mutableStateOf(false) }
@@ -103,6 +129,17 @@ fun CameraScreen(
         }
     }
     var showGallery by rememberSaveable { mutableStateOf(false) }
+    var galleryOpening by remember { mutableStateOf(false) }
+    val openGallery: () -> Unit = {
+        if (!galleryOpening) {
+            galleryOpening = true
+            scope.launch {
+                viewModel.awaitCapture() // the gallery releases the camera: let a running exposure finish first
+                showGallery = true
+                galleryOpening = false
+            }
+        }
+    }
 
     // Strength / exposure row: one overlay at a time on the bottom edge of the viewfinder area (so the viewfinder
     // never resizes). Hides on camera change and after 4 s without interaction; [overlayTouch] restarts that timer.
@@ -134,6 +171,8 @@ fun CameraScreen(
         onDispose { view.keepScreenOn = false }
     }
 
+    val skin = rememberSkin(state.selected)
+    val shutterKind by rememberUpdatedState(skin.shutter)
     LaunchedEffect(viewModel) {
         viewModel.uiEvents.collect { event ->
             when (event) {
@@ -141,6 +180,7 @@ fun CameraScreen(
                     flashAlpha.snapTo(0.85f)
                     flashAlpha.animateTo(0f, tween(260))
                 }
+                UiEvent.Shutter -> scope.launch { shutter.play(shutterKind) }
                 is UiEvent.Message -> scope.launch {
                     snackbar.currentSnackbarData?.dismiss()
                     snackbar.showSnackbar(resources.getString(event.res))
@@ -159,7 +199,7 @@ fun CameraScreen(
     LaunchedEffect(selected?.id) { overlayRequest = Overlay.NONE }
     LaunchedEffect(overlayRequest, overlayTouch) {
         if (overlayRequest != Overlay.NONE) {
-            delay(OVERLAY_AUTO_HIDE_MS)
+            delay(if (overlayRequest == Overlay.EFFECTS) EFFECTS_AUTO_HIDE_MS else OVERLAY_AUTO_HIDE_MS)
             overlayRequest = Overlay.NONE
         }
     }
@@ -209,110 +249,145 @@ fun CameraScreen(
         camera?.let { UiMath.selectedStop(it.zoomStops, it.zoomRatio) } ?: -1
     }
 
+    // Dark status-bar icons on a light camera, light ones on a dark camera and in the gallery.
+    val lightBody = !showGallery && skin.top.light
+    if (activityWindow != null) {
+        LaunchedEffect(activityWindow, lightBody) {
+            WindowCompat.getInsetsController(activityWindow, view).isAppearanceLightStatusBars = lightBody
+        }
+        LaunchedEffect(activityWindow, showGallery, skin.bottom.light) {
+            WindowCompat.getInsetsController(activityWindow, view).isAppearanceLightNavigationBars = !showGallery && skin.bottom.light
+        }
+    }
+
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         if (showGallery) {
             GalleryScreen(galleryViewModel, photoLibrary, onClose = { showGallery = false })
-        } else Column(Modifier.fillMaxSize()) {
-            TopBar(
-                state = state,
-                rotation = rotation,
-                actions = TopBarActions(
-                    onFlash = viewModel::cycleFlash,
-                    onFilmFlash = viewModel::toggleFilmFlash,
-                    onGrain = viewModel::cycleGrain,
-                    onFlare = viewModel::cycleFlare,
-                    onLeaks = viewModel::cycleLeaks,
-                    onDate = viewModel::toggleDateStamp,
-                    onTimer = viewModel::cycleTimer,
-                    onStrength = { toggleOverlay(Overlay.STRENGTH) },
-                    onSettings = { showSettings = true },
-                ),
-                strengthOpen = overlay == Overlay.STRENGTH,
-                modifier = Modifier.statusBarsPadding().padding(top = 4.dp),
-            )
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Viewfinder(
-                    surfaceRequest = surfaceRequest,
-                    maskAspect = maskAspect,
-                    halfFrameGuide = frame == FrameFormat.HALF_FRAME,
-                    dateStamp = stamp,
-                    cameraName = selected?.name,
-                    nameVisible = nameVisible,
-                    countdown = state.countdown,
+        } else {
+            CameraBody(
+                skin = skin,
+                top = {
+                    LcdPanel(
+                        info = lcdInfo(state, ratioChip.label, exposureChip),
+                        onClick = { showShelf = true },
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                    )
+                },
+                bottom = {
+                    BottomBar(
+                        thumbnail = state.thumbnail,
+                        saving = state.saving > 0,
+                        counting = state.countdown != null,
+                        canSwitch = camera != null && (if (camera.facing == Facing.BACK) camera.hasFront else camera.hasBack),
+                        rotation = rotation,
+                        onThumbnail = openGallery,
+                        onShutter = viewModel::onShutter,
+                        onSwitch = viewModel::switchFacing,
+                        onCameras = { showShelf = true },
+                        onTrayPlaced = { tray = it },
+                    )
+                },
+            ) {
+                Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
+                    FinderFrame(Modifier.onGloballyPositioned { slot = it.boundsInRoot() }) {
+                        Viewfinder(
+                            surfaceRequest = surfaceRequest,
+                            maskAspect = maskAspect,
+                            halfFrameGuide = frame == FrameFormat.HALF_FRAME,
+                            dateStamp = stamp,
+                            cameraName = selected?.name,
+                            nameVisible = nameVisible,
+                            countdown = state.countdown,
+                            rotation = rotation,
+                            actions = ViewfinderActions(
+                                onTapToFocus = viewModel::focusAt,
+                                onPinch = viewModel::onPinch,
+                                onPinchEnd = viewModel::onPinchEnd,
+                                onSwipe = viewModel::selectRelative,
+                                onCancelTimer = viewModel::cancelTimer,
+                                onExposureIndex = viewModel::setExposureIndex,
+                                onLongPressFocus = viewModel::focusAndLockAt,
+                            ),
+                            aeLocked = camera?.aeLocked == true,
+                            onAeLockTap = viewModel::toggleAeLock,
+                            exposure = exposure,
+                            exposureIndex = camera?.exposureIndex ?: 0,
+                            lockEnabled = camera != null &&
+                                FocusRingLogic.lockAllowed(state.settings.flash, camera.facing, camera.hasFlashUnit),
+                            ringResetKey = selected?.id to camera?.facing,
+                        )
+                        ShutterOverlay(shutter, skin.shutter, Modifier.fillMaxSize())
+                    }
+                    if (overlay == Overlay.EXPOSURE && camera != null) {
+                        ExposureRow(
+                            info = exposure,
+                            index = camera.exposureIndex,
+                            onIndexChange = viewModel::setExposureIndex,
+                            aeLocked = camera.aeLocked,
+                            aeLockEnabled = ExposureLogic.aeLockAllowed(state.settings.flash, FlashLogic.available(camera.facing, camera.hasFlashUnit)),
+                            onToggleLock = viewModel::toggleAeLock,
+                            onInteraction = { overlayTouch++ },
+                            rotation = rotation,
+                            modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 12.dp, vertical = 8.dp),
+                        )
+                    }
+                    if (overlay == Overlay.EFFECTS) {
+                        EffectsPanel(
+                            toggles = state.settings.toggles,
+                            strengthPercent = strengthPercent,
+                            onGrain = viewModel::setGrain,
+                            onFlare = viewModel::setFlare,
+                            onLeaks = viewModel::setLeaks,
+                            onStrength = viewModel::setStrength,
+                            onInteraction = { overlayTouch++ },
+                            modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 6.dp, vertical = 4.dp),
+                        )
+                    }
+                }
+                ZoomChips(
+                    stops = camera?.zoomStops.orEmpty(),
+                    selectedIndex = selectedStop,
                     rotation = rotation,
-                    actions = ViewfinderActions(
-                        onTapToFocus = viewModel::focusAt,
-                        onPinch = viewModel::onPinch,
-                        onPinchEnd = viewModel::onPinchEnd,
-                        onSwipe = viewModel::selectRelative,
-                        onCancelTimer = viewModel::cancelTimer,
-                        onExposureIndex = viewModel::setExposureIndex,
-                        onLongPressFocus = viewModel::focusAndLockAt,
+                    onSelect = { viewModel.setZoom(it.ratio) },
+                    ratio = ratioChip,
+                    onRatio = { if (ratioLocked) viewModel.message(R.string.msg_ratio_fixed) else viewModel.cycleRatio() },
+                    exposure = exposureChip,
+                    onExposure = { toggleOverlay(Overlay.EXPOSURE) },
+                )
+                BodyKeys(
+                    state = state,
+                    rotation = rotation,
+                    actions = BodyKeyActions(
+                        onFlash = viewModel::cycleFlash,
+                        onFilmFlash = viewModel::toggleFilmFlash,
+                        onTimer = viewModel::cycleTimer,
+                        onDate = viewModel::toggleDateStamp,
+                        onEffects = { toggleOverlay(Overlay.EFFECTS) },
+                        onSettings = { showSettings = true },
                     ),
-                    aeLocked = camera?.aeLocked == true,
-                    onAeLockTap = viewModel::toggleAeLock,
-                    exposure = exposure,
-                    exposureIndex = camera?.exposureIndex ?: 0,
-                    lockEnabled = camera != null &&
-                        FocusRingLogic.lockAllowed(state.settings.flash, camera.facing, camera.hasFlashUnit),
-                    ringResetKey = selected?.id to camera?.facing,
+                    effectsOpen = overlay == Overlay.EFFECTS,
+                    modifier = Modifier.padding(horizontal = 6.dp),
                 )
-                if (overlay == Overlay.EXPOSURE && camera != null) {
-                    ExposureRow(
-                        info = exposure,
-                        index = camera.exposureIndex,
-                        onIndexChange = viewModel::setExposureIndex,
-                        aeLocked = camera.aeLocked,
-                        aeLockEnabled = ExposureLogic.aeLockAllowed(state.settings.flash, FlashLogic.available(camera.facing, camera.hasFlashUnit)),
-                        onToggleLock = viewModel::toggleAeLock,
-                        onInteraction = { overlayTouch++ },
-                        rotation = rotation,
-                        modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 12.dp, vertical = 8.dp),
-                    )
-                }
-                if (overlay == Overlay.STRENGTH) {
-                    StrengthRow(
-                        percent = strengthPercent,
-                        onChange = viewModel::setStrength,
-                        onInteraction = { overlayTouch++ },
-                        rotation = rotation,
-                        modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 12.dp, vertical = 8.dp),
-                    )
+                Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp).heightIn(min = 88.dp)) {
+                    if (state.ready) {
+                        CameraStrip(
+                            profiles = state.profiles,
+                            selectedIndex = state.selectedIndex,
+                            onSelect = { viewModel.selectCamera(state.profiles[it].id) },
+                            rotation = rotation,
+                            selectedStrengthPercent = strengthPercent,
+                            onSelectedTap = { toggleOverlay(Overlay.EFFECTS) },
+                        )
+                    }
                 }
             }
-            ZoomChips(
-                stops = camera?.zoomStops.orEmpty(),
-                selectedIndex = selectedStop,
-                rotation = rotation,
-                onSelect = { viewModel.setZoom(it.ratio) },
-                ratio = ratioChip,
-                onRatio = { if (ratioLocked) viewModel.message(R.string.msg_ratio_fixed) else viewModel.cycleRatio() },
-                exposure = exposureChip,
-                onExposure = { toggleOverlay(Overlay.EXPOSURE) },
-            )
-            if (state.ready) {
-                CameraStrip(
-                    profiles = state.profiles,
-                    selectedIndex = state.selectedIndex,
-                    onSelect = { viewModel.selectCamera(state.profiles[it].id) },
-                    rotation = rotation,
-                    selectedStrengthPercent = strengthPercent,
-                    onSelectedTap = { toggleOverlay(Overlay.STRENGTH) },
+            print?.let { job ->
+                PrintOverlay(
+                    job = job, slot = slot, tray = tray, aspect = plannedAspect(maskAspect, frame, job.portrait),
+                    onOpen = { viewModel.printDone(job.id); openGallery() },
+                    onDone = { viewModel.printDone(job.id) },
                 )
-            } else {
-                Box(Modifier.fillMaxWidth().padding(top = 100.dp))
             }
-            BottomBar(
-                thumbnail = state.thumbnail,
-                saving = state.saving > 0,
-                counting = state.countdown != null,
-                canSwitch = camera != null && (if (camera.facing == Facing.BACK) camera.hasFront else camera.hasBack),
-                rotation = rotation,
-                onThumbnail = { showGallery = true },
-                onShutter = viewModel::onShutter,
-                onSwitch = viewModel::switchFacing,
-                modifier = Modifier.navigationBarsPadding(),
-            )
         }
 
         // Brief white flash when the flash fires.
@@ -332,6 +407,10 @@ fun CameraScreen(
             hostState = snackbar,
             modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 200.dp),
         )
+    }
+
+    if (showShelf) {
+        CameraShelf(state.profiles, selected?.id, onSelect = viewModel::selectCamera, onDismiss = { showShelf = false })
     }
 
     if (showSettings) {
@@ -354,6 +433,7 @@ fun CameraScreen(
                 },
                 onZoomUnlocked = viewModel::setZoomUnlocked,
                 onMirrorFront = viewModel::setMirrorFront,
+                onCaptureAnimation = viewModel::setCaptureAnimation,
                 onSendCrashLog = { shareCrashLog(context, crashLogger)?.let(viewModel::message) },
                 onDismiss = { showSettings = false },
             )
@@ -364,6 +444,71 @@ fun CameraScreen(
             actions = settingsActions,
         )
     }
+}
+
+/**
+ * The housing of the selected camera: top plate, middle and bottom plate, each in its own material. Changing the camera
+ * cross-fades the covering while the controls stay where they are.
+ */
+@Composable
+internal fun CameraBody(skin: BodySkin, top: @Composable () -> Unit, bottom: @Composable () -> Unit, middle: @Composable ColumnScope.() -> Unit) {
+    CompositionLocalProvider(LocalSkin provides skin) {
+        Box(Modifier.fillMaxSize().bodyLight()) {
+            Covering(skin.shell, Modifier.matchParentSize())
+            Column(Modifier.fillMaxSize()) {
+                Part(skin.top, seamBelow = skin.top != skin.shell) { Box(Modifier.statusBarsPadding()) { top() } }
+                CompositionLocalProvider(LocalSurface provides skin.shell) { middle() }
+                Part(skin.bottom, seamAbove = skin.bottom != skin.shell) { Box(Modifier.navigationBarsPadding()) { bottom() } }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Part(surface: SurfaceSkin, seamAbove: Boolean = false, seamBelow: Boolean = false, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalSurface provides surface) {
+        Box(
+            Modifier.fillMaxWidth().drawWithContent {
+                drawContent()
+                if (seamAbove) groove(0f)
+                if (seamBelow) groove(size.height)
+            },
+        ) {
+            if (seamAbove || seamBelow) Covering(surface, Modifier.matchParentSize())
+            content()
+        }
+    }
+}
+
+@Composable
+private fun Covering(surface: SurfaceSkin, modifier: Modifier) {
+    Crossfade(surface, modifier, tween(260), label = "housing") { Spacer(Modifier.fillMaxSize().housing(it)) }
+}
+
+@Composable
+private fun lcdInfo(state: CameraScreenState, ratio: String, exposure: ExposureChip?): LcdInfo {
+    val s = state.settings
+    return LcdInfo(
+        name = state.selected?.name ?: stringResource(R.string.app_name),
+        ratio = ratio,
+        exposure = exposure?.value,
+        frame = s.frameNumber,
+        saving = state.saving > 0,
+        indicators = listOfNotNull(
+            stringResource(R.string.fx_leaks).takeIf { s.leaks != LeakMode.OFF },
+            stringResource(R.string.key_date).takeIf { s.dateStamp },
+        ),
+    )
+}
+
+/** Width / height of the picture before it exists, so blank paper already has the right shape. */
+internal fun plannedAspect(maskAspect: Float?, frame: FrameFormat, portrait: Boolean): Float {
+    val upright = when {
+        frame == FrameFormat.HALF_FRAME -> return 1.5f
+        frame == FrameFormat.INSTANT_MINI -> 46f / 62f
+        else -> maskAspect ?: (3f / 4f)
+    }
+    return if (portrait) upright else 1f / upright
 }
 
 /** Date-stamp preview drawn by the real [DateStampRenderer] on a transparent bitmap (same look as the saved photo). */
@@ -389,3 +534,4 @@ private fun appVersionName(context: android.content.Context): String = try {
 }
 
 private const val OVERLAY_AUTO_HIDE_MS = 4_000L
+private const val EFFECTS_AUTO_HIDE_MS = 9_000L // four rows to read

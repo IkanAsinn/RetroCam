@@ -2,14 +2,14 @@
   "id": "aqua",
   "name": "Aqua",
   "family": "DISPOSABLE",
-  "release": "1.1",
+  "release": "1.0",
   "exposureEv": 0.1,
   "blackLift": 0.05,
   "contrast": 0.9,
   "saturation": 0.95,
   "grain": {
     "amount": 0.45,
-    "size": 1.6
+    "size": 1.5
   },
   "vignette": {
     "strength": 0.15,
@@ -52,6 +52,8 @@
   "card": {
     "body": "DISPOSABLE",
     "bodyColor": "#2D9CC9",
-    "accentColor": "#F2C14E"
-  }
+    "accentColor": "#F2C14E",
+    "material": "SOFT"
+  },
+  "bloom": 0.5
 }

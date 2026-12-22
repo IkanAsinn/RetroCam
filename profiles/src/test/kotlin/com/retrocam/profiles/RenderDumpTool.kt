@@ -101,7 +101,6 @@ class RenderDumpTool {
         for (name in names!!.split(",").map { it.trim() }) {
             val img = javax.imageio.ImageIO.read(File(samples, "$name.jpg"))
             val argb = IntArray(img.width * img.height) { img.getRGB(it % img.width, it / img.width) }
-            val illum = IllumMapper.fromArgb(argb, img.width, img.height)
             val up = env("RENDER_RELIGHT_UPSCALE", "1").toInt() // the harness upscales the input bicubically; the ambient map is scale-free
             val w = img.width * up
             val h = img.height * up
@@ -111,10 +110,14 @@ class RenderDumpTool {
                 FaceBox(f("cx"), f("cy"), f("size"))
             } ?: emptyList()
             val subject = FlashSubject.fromFaces(faces)
+            val illum = IllumMapper.fromArgb(argb, img.width, img.height, faces = faces)
             val mean = illum.meanLuma
             File(out, "${name}_illum.ppm").outputStream().use {
-                it.write("P6\n${illum.width} ${illum.height}\n255\n".toByteArray())
+                // Ambient RGB on top, proximity as grey below (film_render packs them into one RGBA texture).
+                it.write("P6\n${illum.width} ${illum.height * 2}\n255\n".toByteArray())
                 it.write(illum.toGammaBytes())
+                val near = illum.near!!
+                it.write(ByteArray(near.size * 3) { i -> (near[i / 3] * 255f + 0.5f).toInt().toByte() })
             }
             for (id in ids) {
                 val profile = repo.byId(id) ?: error("unknown profile $id")

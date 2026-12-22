@@ -2,14 +2,14 @@
   "id": "luxe_compact",
   "name": "Luxe Compact",
   "family": "COMPACT",
-  "release": "1.1",
+  "release": "1.0",
   "exposureEv": -0.1,
   "blackLift": 0.0,
   "contrast": 1.2,
   "saturation": 1.05,
   "grain": {
-    "amount": 0.25,
-    "size": 1.2
+    "amount": 0.2,
+    "size": 1.1
   },
   "vignette": {
     "strength": 0.12,
@@ -57,7 +57,8 @@
   },
   "card": {
     "body": "COMPACT",
-    "bodyColor": "#6B4A3A",
-    "accentColor": "#D4AF5A"
+    "bodyColor": "#C9BFA8",
+    "accentColor": "#D4AF5A",
+    "material": "BRUSHED"
   }
 }

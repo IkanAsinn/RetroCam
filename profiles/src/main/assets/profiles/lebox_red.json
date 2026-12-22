@@ -2,14 +2,14 @@
   "id": "lebox_red",
   "name": "Lebox Red",
   "family": "DISPOSABLE",
-  "release": "1.1",
+  "release": "1.0",
   "exposureEv": 0.0,
   "blackLift": 0.03,
   "contrast": 1.1,
   "saturation": 1.0,
   "grain": {
     "amount": 0.45,
-    "size": 1.6
+    "size": 1.5
   },
   "vignette": {
     "strength": 0.3,
@@ -59,6 +59,9 @@
   "card": {
     "body": "DISPOSABLE",
     "bodyColor": "#C9322F",
-    "accentColor": "#F2E3C4"
-  }
+    "accentColor": "#F2E3C4",
+    "material": "CARD"
+  },
+  "bloom": 0.2,
+  "dust": 0.05
 }

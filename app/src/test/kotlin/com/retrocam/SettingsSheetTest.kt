@@ -23,7 +23,7 @@ class SettingsSheetTest {
     @Test
     fun contentIsStableAcrossFramesAndShowsTheMirrorRow() {
         rule.setContent {
-            SettingsSheet(Settings(), "0.0", SettingsActions({}, {}, {}, {}, {}, {}, {}, {}, {}))
+            SettingsSheet(Settings(), "0.0", SettingsActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}))
         }
         rule.waitForIdle()
         val title = rule.onNodeWithText("Settings")

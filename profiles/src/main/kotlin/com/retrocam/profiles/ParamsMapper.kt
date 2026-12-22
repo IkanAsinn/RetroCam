@@ -1,5 +1,6 @@
 package com.retrocam.profiles
 
+import com.retrocam.filmengine.DigitalLook
 import com.retrocam.filmengine.FilmParams
 import com.retrocam.filmengine.FlareLook
 import com.retrocam.filmengine.FlareStyle
@@ -7,6 +8,7 @@ import com.retrocam.filmengine.FlashLook
 import com.retrocam.filmengine.LeakLook
 import com.retrocam.filmengine.RelightLook
 import com.retrocam.filmengine.Rgb
+import com.retrocam.filmengine.VideoLook
 import java.util.Random
 import kotlin.math.PI
 import kotlin.math.abs
@@ -28,6 +30,7 @@ object ParamsMapper {
     private const val LEAK_SUBTLE = 0.25f
     private const val LEAK_STRONG = 0.55f
     private const val LEAK_BIAS_GAIN = 0.3f
+    private const val LEAK_SHAPES = 3
     private const val FLARE_STRENGTH = 0.6f
 
     fun toFilmParams(
@@ -73,6 +76,25 @@ object ParamsMapper {
             relight = if (filmFlash) relightLook(profile, stackedWithFlash = flashActive) else null,
             flare = flareLook(profile, toggles.flare, brightHighlight, seed, highlightX, highlightY),
             leak = leakLook(profile, toggles.leaks, seed),
+            bloom = profile.bloom.coerceIn(0f, 1f),
+            monochrome = profile.monochrome,
+            dust = profile.dust.coerceIn(0f, 1f),
+            video = profile.video?.let {
+                VideoLook(
+                    chromaBleedPx = it.chromaBleed.coerceIn(0f, 30f),
+                    lumaSoftPx = it.softness.coerceIn(0f, 6f),
+                    scanlines = it.scanlines.coerceIn(0f, 1f),
+                    tapeNoise = it.noise.coerceIn(0f, 1f),
+                )
+            },
+            digital = profile.digital?.let {
+                DigitalLook(
+                    pixelPx = it.pixel.coerceIn(1f, 8f),
+                    sharpen = it.sharpen.coerceIn(0f, 1f),
+                    chromaNoise = it.chromaNoise.coerceIn(0f, 1f),
+                    blocking = it.blocking.coerceIn(0f, 1f),
+                )
+            },
             colorShift = colorShift(profile, seed),
             seed = seed,
         )
@@ -106,6 +128,11 @@ object ParamsMapper {
     private const val RELIGHT_EXPOSURE_COMP = 3.5f // strength *= 2^(-COMP * exposureEv) for brightened profiles
     private const val RELIGHT_REACH_GENTLE = 1.3f
     private const val RELIGHT_REACH_PUNCHY = 0.9f
+    // A small bare flash close to the lens: the background falls off steeply and shadows are hard.
+    private const val RELIGHT_DEPTH_GENTLE = 0.55f
+    private const val RELIGHT_DEPTH_PUNCHY = 0.95f
+    private const val RELIGHT_SHADOW_GENTLE = 0.35f
+    private const val RELIGHT_SHADOW_PUNCHY = 0.7f
     private const val RELIGHT_DROP_GAIN = 1.0f  // ambient drop = spec.backgroundDrop * GAIN
 
     // Stacking with a real (or screen) flash that already fired: the frame is already flash-lit, so the relight is scaled
@@ -133,6 +160,8 @@ object ParamsMapper {
             gel = null, // gels are a creative colour for the real-flash look; the film flash stays a natural white
             strength = (RELIGHT_BASE + RELIGHT_GAIN * spec.strength.coerceIn(0f, 1f)) * headroom,
             ambientDrop = (spec.backgroundDrop.coerceIn(0f, 1f) * RELIGHT_DROP_GAIN).coerceIn(0f, 1f),
+            depth = RELIGHT_DEPTH_GENTLE + (RELIGHT_DEPTH_PUNCHY - RELIGHT_DEPTH_GENTLE) * punch,
+            shadow = RELIGHT_SHADOW_GENTLE + (RELIGHT_SHADOW_PUNCHY - RELIGHT_SHADOW_GENTLE) * punch,
             reach = RELIGHT_REACH_GENTLE + (RELIGHT_REACH_PUNCHY - RELIGHT_REACH_GENTLE) * punch,
         )
     }
@@ -190,6 +219,7 @@ object ParamsMapper {
             strength = (base + profile.leakBias.coerceIn(0f, 1f) * LEAK_BIAS_GAIN).coerceIn(0f, 1f),
             angle = angle,
             offset = offset,
+            shape = rnd.nextInt(LEAK_SHAPES), // drawn last so older seeds keep their colour and place
         )
     }
 

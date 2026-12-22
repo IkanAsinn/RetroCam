@@ -2,14 +2,15 @@
   "id": "silver_100",
   "name": "Silver 100",
   "family": "BLACK_AND_WHITE",
+  "monochrome": true,
   "release": "1.0",
   "exposureEv": 0.0,
   "blackLift": 0.02,
   "contrast": 0.95,
   "saturation": 1.0,
   "grain": {
-    "amount": 0.25,
-    "size": 1.2
+    "amount": 0.2,
+    "size": 1.1
   },
   "vignette": {
     "strength": 0.06,
@@ -56,8 +57,9 @@
     }
   },
   "card": {
-    "body": "COMPACT",
-    "bodyColor": "#B8BCC4",
-    "accentColor": "#2B2733"
+    "body": "RANGEFINDER",
+    "bodyColor": "#3A3A40",
+    "accentColor": "#B8BCC4",
+    "material": "LEATHER"
   }
 }

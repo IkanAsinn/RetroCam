@@ -1,8 +1,16 @@
 package com.retrocam.ui
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.getValue
+import com.retrocam.ui.skin.Fonts
+import com.retrocam.ui.skin.cameraArt
+import com.retrocam.ui.skin.recess
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.animateScrollBy
@@ -37,7 +45,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -51,18 +58,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.retrocam.R
 import com.retrocam.profiles.CameraProfile
-import com.retrocam.profiles.layers
-import com.retrocam.profiles.parseHexArgb
 import com.retrocam.ui.theme.RetroColors
 import kotlin.math.abs
 
 private val CardWidth = 92.dp
-private val CardHeight = 88.dp
+private val CardHeight = 84.dp
 private val CardPadding = 6.dp
 private val FaceSide = minOf(CardWidth, CardHeight) - CardPadding * 2
 
 /**
- * Horizontal strip of camera cards; the selected one is centred and outlined in orange.
+ * Tray with every camera; the selected one is centred, larger and lit from above.
  *
  * Selection rules (they exist to make a feedback loop impossible):
  *  - [onSelect] is only ever called for a user-initiated scroll (a drag/fling that has settled) or a tap.
@@ -103,13 +108,13 @@ fun CameraStrip(
         }
     }
 
-    BoxWithConstraints(modifier.fillMaxWidth().height(CardHeight + 12.dp)) {
+    BoxWithConstraints(modifier.fillMaxWidth().height(CardHeight + 4.dp).recess(10.dp, Color(0xFF26231F))) {
         val sidePadding = ((maxWidth - CardWidth) / 2).coerceAtLeast(0.dp)
         LazyRow(
             state = listState,
             flingBehavior = rememberSnapFlingBehavior(listState, SnapPosition.Center),
             contentPadding = PaddingValues(horizontal = sidePadding),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxSize(),
         ) {
@@ -152,17 +157,22 @@ internal fun CameraCard(
 ) {
     val label = if (selected) stringResource(R.string.cd_camera_card_selected, profile.name)
     else stringResource(R.string.cd_camera_card, profile.name)
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(9.dp)
+    val lamp by animateFloatAsState(if (selected) 1f else 0f, tween(220), label = "lamp")
     Box(contentAlignment = Alignment.TopEnd) {
         Box(
             modifier = Modifier
                 .width(CardWidth)
                 .height(CardHeight)
                 .clip(shape)
-                .border(
-                    border = if (selected) BorderStroke(2.dp, RetroColors.Orange) else BorderStroke(1.dp, Color.White.copy(alpha = 0.12f)),
-                    shape = shape,
-                )
+                .drawBehind {
+                    drawRect(
+                        Brush.radialGradient(
+                            listOf(Color(0xFFFFE2AE).copy(alpha = 0.62f * lamp), Color(0xFFFFC870).copy(alpha = 0.14f * lamp)),
+                            Offset(size.width / 2f, size.height * 0.30f), size.width * 0.72f,
+                        ),
+                    )
+                }
                 .clickable(role = Role.Button, onClick = onClick)
                 .semantics { contentDescription = label; this.selected = selected; role = Role.Button }
                 .padding(CardPadding),
@@ -178,15 +188,15 @@ internal fun CameraCard(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                CardArtView(profile, Modifier.size(width = 64.dp, height = 48.dp))
+                Image(painterResource(cameraArt(profile.id).picture), null, Modifier.size(width = 72.dp, height = 54.dp))
                 Text(
                     text = profile.name,
                     color = if (selected) RetroColors.Cream else RetroColors.Cream.copy(alpha = 0.7f),
-                    style = MaterialTheme.typography.labelSmall,
+                    fontFamily = Fonts.Barlow, fontSize = 11.sp, lineHeight = 13.sp,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag("cameraLabel"),
+                    modifier = Modifier.fillMaxWidth().padding(top = 1.dp).testTag("cameraLabel"),
                 )
             }
         }
@@ -207,18 +217,5 @@ internal fun CameraCard(
                     .uiRotate(rotation),
             )
         }
-    }
-}
-
-/** Body tinted with bodyColor, accent tinted with accentColor, detail untinted on top. */
-@Composable
-fun CardArtView(profile: CameraProfile, modifier: Modifier = Modifier) {
-    val layers = remember(profile.card.body) { profile.card.body.layers() }
-    val bodyColor = remember(profile.card.bodyColor) { Color(parseHexArgb(profile.card.bodyColor)) }
-    val accentColor = remember(profile.card.accentColor) { Color(parseHexArgb(profile.card.accentColor)) }
-    Box(modifier) {
-        Image(painterResource(layers.body), null, Modifier.fillMaxSize(), colorFilter = ColorFilter.tint(bodyColor))
-        Image(painterResource(layers.accent), null, Modifier.fillMaxSize(), colorFilter = ColorFilter.tint(accentColor))
-        Image(painterResource(layers.detail), null, Modifier.fillMaxSize())
     }
 }

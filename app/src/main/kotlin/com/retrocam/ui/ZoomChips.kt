@@ -1,7 +1,9 @@
 package com.retrocam.ui
 
+import com.retrocam.ui.skin.Fonts
+import com.retrocam.ui.skin.recess
+import androidx.compose.ui.unit.sp
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -14,8 +16,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -33,7 +34,7 @@ import com.retrocam.filmengine.FrameFormat
 import com.retrocam.filmengine.PhotoRatio
 import com.retrocam.ui.theme.RetroColors
 
-/** What the ratio chip shows: [label] ("4:3", "1:1", "Instax"...) and whether the camera's fixed format makes it read-only. */
+/** What the ratio chip shows: [label] ("4:3", "1:1", "Instant"...) and whether the camera's fixed format makes it read-only. */
 data class RatioChip(val label: String, val locked: Boolean)
 
 /** What the EV chip shows: [value] is the formatted compensation ("±0", "+0.7"); [highlighted] when non-zero, locked or open. */
@@ -74,7 +75,7 @@ fun ZoomChips(
     onExposure: () -> Unit = {},
 ) {
     // Centred when the chips fit; on narrow screens with many lenses the row scrolls instead of clipping chips.
-    Box(modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.Center) {
+    Box(modifier.fillMaxWidth().height(44.dp), contentAlignment = Alignment.Center) {
     Row(
         modifier = Modifier.horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.Center,
@@ -84,19 +85,19 @@ fun ZoomChips(
             val description = stringResource(if (ratio.locked) R.string.cd_ratio_fixed else R.string.cd_ratio, ratio.label)
             Box(
                 modifier = Modifier
-                    .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-                    .clip(CircleShape)
+                    .defaultMinSize(minWidth = 48.dp, minHeight = 44.dp)
+                    .clip(RoundedCornerShape(8.dp))
                     .clickable(role = Role.Button, onClick = onRatio)
                     .semantics { contentDescription = description },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = ratio.label,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = RetroColors.Cream.copy(alpha = if (ratio.locked) 0.45f else 1f),
+                    fontFamily = Fonts.Lcd, fontSize = 13.sp, lineHeight = 15.sp,
+                    color = RetroColors.Cream.copy(alpha = if (ratio.locked) 0.5f else 1f),
                     modifier = Modifier
                         .uiRotate(rotation)
-                        .background(Color.White.copy(alpha = if (ratio.locked) 0.06f else 0.12f), CircleShape)
+                        .recess(7.dp)
                         .padding(horizontal = 12.dp, vertical = 6.dp),
                 )
             }
@@ -106,19 +107,19 @@ fun ZoomChips(
             val description = stringResource(R.string.cd_exposure_chip, exposure.value)
             Box(
                 modifier = Modifier
-                    .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-                    .clip(CircleShape)
+                    .defaultMinSize(minWidth = 48.dp, minHeight = 44.dp)
+                    .clip(RoundedCornerShape(8.dp))
                     .clickable(role = Role.Button, onClick = onExposure)
                     .semantics { contentDescription = description },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = stringResource(R.string.exposure_chip, exposure.value),
-                    style = MaterialTheme.typography.labelLarge,
+                    fontFamily = Fonts.Lcd, fontSize = 13.sp, lineHeight = 15.sp,
                     color = if (exposure.highlighted) RetroColors.Amber else RetroColors.Cream,
                     modifier = Modifier
                         .uiRotate(rotation)
-                        .background(Color.White.copy(alpha = 0.12f), CircleShape)
+                        .recess(7.dp)
                         .padding(horizontal = 10.dp, vertical = 6.dp),
                 )
             }
@@ -130,19 +131,19 @@ fun ZoomChips(
             val description = stringResource(if (selected) R.string.cd_zoom_selected else R.string.cd_zoom, stop.label)
             Box(
                 modifier = Modifier
-                    .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-                    .clip(CircleShape)
+                    .defaultMinSize(minWidth = 48.dp, minHeight = 44.dp)
+                    .clip(RoundedCornerShape(8.dp))
                     .clickable(role = Role.Button) { onSelect(stop) }
                     .semantics { contentDescription = description },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = stop.label,
-                    style = MaterialTheme.typography.labelLarge,
+                    fontFamily = Fonts.Lcd, fontSize = 13.sp, lineHeight = 15.sp,
                     color = if (selected) RetroColors.Charcoal else RetroColors.Cream,
                     modifier = Modifier
                         .uiRotate(rotation)
-                        .background(if (selected) RetroColors.Amber else Color.White.copy(alpha = 0.12f), CircleShape)
+                        .recess(7.dp, if (selected) RetroColors.Amber else Color(0xFF131315))
                         .padding(horizontal = 12.dp, vertical = 6.dp),
                 )
             }
