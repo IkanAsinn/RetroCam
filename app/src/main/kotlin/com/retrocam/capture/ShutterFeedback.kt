@@ -8,40 +8,40 @@ import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
-import com.retrocam.logic.WindSound
+import com.retrocam.R
 
-/** Shutter click (MediaActionSound), the camera winding on afterwards ([WindSound]) and a light haptic tick. Every call is best-effort. */
+/** Shutter click (MediaActionSound), the motor pushing out the print and a light haptic tick. Every call is best-effort. */
 class ShutterFeedback(context: Context) {
     private val appContext = context.applicationContext
     private var sound: MediaActionSound? = null
     private var pool: SoundPool? = null
-    private val winds = mutableMapOf<WindSound, Int>()
+    private var ejectId = 0
     private var playing = 0
 
-    /** Loads [wind] ahead of time: SoundPool decodes in the background and stays silent until it is done. */
-    fun prepare(wind: WindSound) {
-        if (wind in winds) return
+    /** Loads the motor sound ahead of time: SoundPool decodes in the background and stays silent until it is done. */
+    fun prepare() {
+        if (pool != null) return
         try {
-            val p = pool ?: SoundPool.Builder().setMaxStreams(1).setAudioAttributes(
+            val p = SoundPool.Builder().setMaxStreams(1).setAudioAttributes(
                 AudioAttributes.Builder() // follows the ringer: a phone on silent stays silent
                     .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build(),
-            ).build().also { pool = it }
-            winds[wind] = p.load(appContext, wind.res, 1)
+            ).build()
+            pool = p
+            ejectId = p.load(appContext, R.raw.print_eject, 1)
         } catch (_: Throwable) {
         }
     }
 
-    /** A new photo cuts off the winding of the one before. */
-    fun wind(wind: WindSound) {
-        prepare(wind)
+    fun eject() {
+        prepare()
         try {
-            playing = pool?.play(winds[wind] ?: return, WIND_VOLUME, WIND_VOLUME, 1, 0, 1f) ?: 0
+            playing = pool?.play(ejectId, EJECT_VOLUME, EJECT_VOLUME, 1, 0, 1f) ?: 0
         } catch (_: Throwable) {
         }
     }
 
-    fun stopWind() {
+    fun stopEject() {
         try {
             if (playing != 0) pool?.stop(playing)
         } catch (_: Throwable) {
@@ -101,11 +101,11 @@ class ShutterFeedback(context: Context) {
         } catch (_: Throwable) {
         }
         pool = null
-        winds.clear()
+        ejectId = 0
         playing = 0
     }
 
     private companion object {
-        const val WIND_VOLUME = 0.7f // quieter than the click
+        const val EJECT_VOLUME = 0.7f // quieter than the click
     }
 }

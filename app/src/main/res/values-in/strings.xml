@@ -44,7 +44,7 @@
     <string name="cd_saving">Menyimpan foto</string>
     <string name="settings_title">Pengaturan</string>
     <string name="settings_shutter_sound">Suara kamera</string>
-    <string name="settings_shutter_sound_desc">Bunyi klik, lalu suara kamera memproses foto</string>
+    <string name="settings_shutter_sound_desc">Bunyi klik, lalu suara foto keluar</string>
     <string name="settings_date_format">Format cap tanggal</string>
     <string name="settings_date_format_hint">Nyalakan cap tanggal dengan tombol TANGGAL.</string>
     <string name="format_yy_mm_dd">\'YY MM DD</string>
