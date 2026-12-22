@@ -43,7 +43,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -125,7 +124,6 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
 
     private val gate = ShutterGate()
     private val captureWait = CaptureWait()
-    private var ejectJob: Job? = null
     private var countdownJob: Job? = null
     private var pinchBase: Float? = null
 
@@ -470,14 +468,7 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
         val flashOn = !screenFlash && settings.flash == FlashMode.ON && camera.hasFlashUnit // unit flash: brief white blink
         val bright = highlight.value
         container.shutterFeedback.click(settings.shutterSound)
-        container.shutterFeedback.stopEject()
-        ejectJob?.cancel()
-        if (settings.shutterSound) {
-            ejectJob = viewModelScope.launch {
-                delay(EJECT_DELAY_MS)
-                container.shutterFeedback.eject()
-            }
-        }
+        if (settings.shutterSound) container.shutterFeedback.eject() else container.shutterFeedback.stopEject()
         val job = ++printId
         if (settings.captureAnimation) {
             events.trySend(UiEvent.Shutter)
@@ -495,7 +486,6 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
             } catch (t: Throwable) {
                 Log.e(TAG, "capture failed", t)
                 gate.captureFailed()
-                ejectJob?.cancel()
                 container.shutterFeedback.stopEject() // no photo, no print
                 printDone(job)
                 message(R.string.msg_capture_failed)
@@ -565,7 +555,6 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
     companion object {
         private const val TAG = "CameraViewModel"
         private const val PREVIEW_SEED = 0x5EED
-        private const val EJECT_DELAY_MS = 220L // PrintOverlay starts to move the paper at the same time
 
         fun factory(container: AppContainer): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Cuts app/src/main/res/raw/print_eject.ogg out of a real Polaroid 650 taking and printing a photo.
+"""Cuts app/src/main/res/raw/print_eject.ogg out of a real Polaroid SX-70 taking and printing a photo.
 
-Source: freesound.org/s/444682 "taking a Polaroid photo" by larspriebe, CC0 1.0 (the site's preview MP3).
-The gears lock with loud knocks at the end of the run. They are left out: the steady motor is cross-faded straight into the
-moment after the last knock, where the motor spins down.
+Source: freesound.org/s/540889 "SX-70 Polaroid Land Camera Operation" by ExplosiveTamale, CC0 1.0; the file next to this
+script is 14.0-17.2 s of the site's preview MP3. Shutter, motor and the gears locking are kept as they are; only the level is
+evened out: the knocks are 25 dB louder than the motor, too much for a phone.
 
 Needs: numpy, scipy, ffmpeg.   Usage: python3 tools/audio/cut_sound.py [preview.mp3]
 """
@@ -13,11 +13,11 @@ from scipy.signal import butter, sosfiltfilt
 
 SR = 44100
 HERE = os.path.dirname(os.path.abspath(__file__))
-SOURCE = os.path.join(HERE, 'polaroid_650_freesound_444682_cc0.mp3')
+SOURCE = os.path.join(HERE, 'polaroid_sx70_freesound_540889_cc0.mp3')
 OUT = os.path.join(HERE, '..', '..', 'app', 'src', 'main', 'res', 'raw', 'print_eject.ogg')
-RUN = (0.755, 1.895)   # gears engage, motor runs; the first knock of the end comes at 1.91 s
-TAIL = (2.315, 2.66)   # motor spinning down after the last knock
-FADE = 0.06
+LENGTH = 2.0       # s, from the shutter to the last ring of the housing
+MOTOR_RMS = 0.11
+CEILING = 0.45
 
 
 def load(path):
@@ -25,17 +25,14 @@ def load(path):
     return np.frombuffer(raw, np.float32).astype(float)
 
 
-def cut(x, run, tail):
+def cut(x):
     x = sosfiltfilt(butter(2, 130, 'high', fs=SR, output='sos'), x)  # rumble a phone speaker cannot play
-    a, b = (x[int(s * SR):int(e * SR)].copy() for s, e in (run, tail))
-    n = int(FADE * SR)
-    b *= min(1.6, np.sqrt((a[-n:] ** 2).mean() / (b[:n] ** 2).mean()))
-    w = np.linspace(0, np.pi / 2, n)
-    y = np.concatenate([a[:-n], a[-n:] * np.cos(w) + b[:n] * np.sin(w), b[n:]])
-    motor = np.sqrt((a[len(a) // 3:] ** 2).mean())
-    y = np.tanh(y * 0.12 / motor / 0.6) * 0.6                          # the knocks at the start stay, but do not startle
+    start = max(0, int(np.argmax(np.abs(x) > 0.05 * np.abs(x).max()) - 0.01 * SR))
+    y = x[start:start + int(LENGTH * SR)].copy()
+    motor = np.sqrt((y[int(0.6 * SR):int(1.5 * SR)] ** 2).mean())
+    y = np.tanh(y * MOTOR_RMS / motor / CEILING) * CEILING
     y[:220] *= np.linspace(0, 1, 220)
-    m = int(0.12 * SR)
+    m = int(0.15 * SR)
     y[-m:] *= np.cos(np.linspace(0, np.pi / 2, m)) ** 2
     return y
 
@@ -46,7 +43,7 @@ def write(y, path, *codec):
 
 
 if __name__ == '__main__':
-    y = cut(load(SOURCE), RUN, TAIL)
+    y = cut(load(SOURCE))
     write(y, OUT, '-c:a', 'libvorbis', '-q:a', '5')
     print('%.2f s  peak %.2f  %d bytes' % (len(y) / SR, np.abs(y).max(), os.path.getsize(OUT)))
     if len(sys.argv) > 1:
