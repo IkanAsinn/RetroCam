@@ -19,7 +19,7 @@ data class FilmParams(
     val flare: FlareLook? = null,          // null = no flare
     val leak: LeakLook? = null,            // null = no light leak
     val bloom: Float = 0f,                 // 0..1 soft glow of a cheap / diffusing lens around bright areas
-    val grainChroma: Float = 1f,           // independence of the colour layers' grain; 0 for black-and-white film
+    val monochrome: Boolean = false,       // black-and-white film: colourless grain, and stray light (flare, leaks) in its tones
     val video: VideoLook? = null,          // analogue tape signal chain; null = off
     val digital: DigitalLook? = null,      // early digital sensor + JPEG; null = off
     val dust: Float = 0f,                  // 0..1 specks, hairs and scratches

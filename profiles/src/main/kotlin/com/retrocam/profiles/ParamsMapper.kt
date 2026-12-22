@@ -77,7 +77,7 @@ object ParamsMapper {
             flare = flareLook(profile, toggles.flare, brightHighlight, seed, highlightX, highlightY),
             leak = leakLook(profile, toggles.leaks, seed),
             bloom = profile.bloom.coerceIn(0f, 1f),
-            grainChroma = if (profile.monochrome) 0f else 1f,
+            monochrome = profile.monochrome,
             dust = profile.dust.coerceIn(0f, 1f),
             video = profile.video?.let {
                 VideoLook(

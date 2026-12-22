@@ -22,6 +22,7 @@ import com.retrocam.filmengine.DateStampFormat
 import com.retrocam.filmengine.PhotoRatio
 import com.retrocam.filmengine.FilmCameraEffect
 import com.retrocam.filmengine.Highlight
+import com.retrocam.logic.CaptureWait
 import com.retrocam.logic.Countdown
 import com.retrocam.logic.LensMapping
 import com.retrocam.logic.ShutterGate
@@ -122,6 +123,7 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
     private var printId = 0L
 
     private val gate = ShutterGate()
+    private val captureWait = CaptureWait()
     private var countdownJob: Job? = null
     private var pinchBase: Float? = null
 
@@ -163,6 +165,9 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
         val uri = newest.getOrElse { safely { container.photoSaver.lastSaved() } }
         _transient.update { it.copy(thumbnail = uri) }
     }
+
+    /** Suspends while a photo is being exposed; call it before leaving the viewfinder. */
+    suspend fun awaitCapture() = captureWait.untilIdle()
 
     /** The gallery is opening: release the camera (it rebinds when the camera screen returns). */
     fun releaseCamera() {
@@ -467,7 +472,7 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
         }
         if (flashOn) events.trySend(UiEvent.ScreenFlash)
 
-        viewModelScope.launch {
+        val capture = viewModelScope.launch {
             val frame = try {
                 controller.capture()
             } catch (e: CancellationException) {
@@ -512,6 +517,7 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
                 }
             }
         }
+        captureWait.track(capture)
     }
 
     private fun publishSaving() = _transient.update { it.copy(saving = gate.processing) }

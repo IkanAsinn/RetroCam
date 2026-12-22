@@ -129,6 +129,17 @@ fun CameraScreen(
         }
     }
     var showGallery by rememberSaveable { mutableStateOf(false) }
+    var galleryOpening by remember { mutableStateOf(false) }
+    val openGallery: () -> Unit = {
+        if (!galleryOpening) {
+            galleryOpening = true
+            scope.launch {
+                viewModel.awaitCapture() // the gallery releases the camera: let a running exposure finish first
+                showGallery = true
+                galleryOpening = false
+            }
+        }
+    }
 
     // Strength / exposure row: one overlay at a time on the bottom edge of the viewfinder area (so the viewfinder
     // never resizes). Hides on camera change and after 4 s without interaction; [overlayTouch] restarts that timer.
@@ -269,7 +280,7 @@ fun CameraScreen(
                         counting = state.countdown != null,
                         canSwitch = camera != null && (if (camera.facing == Facing.BACK) camera.hasFront else camera.hasBack),
                         rotation = rotation,
-                        onThumbnail = { showGallery = true },
+                        onThumbnail = openGallery,
                         onShutter = viewModel::onShutter,
                         onSwitch = viewModel::switchFacing,
                         onCameras = { showShelf = true },
@@ -373,7 +384,7 @@ fun CameraScreen(
             print?.let { job ->
                 PrintOverlay(
                     job = job, slot = slot, tray = tray, aspect = plannedAspect(maskAspect, frame, job.portrait),
-                    onOpen = { viewModel.printDone(job.id); showGallery = true },
+                    onOpen = { viewModel.printDone(job.id); openGallery() },
                     onDone = { viewModel.printDone(job.id) },
                 )
             }

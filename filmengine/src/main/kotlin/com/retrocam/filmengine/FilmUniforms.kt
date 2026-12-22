@@ -77,7 +77,8 @@ object FilmUniforms {
         m["uDigital"] = if (dg != null) floatArrayOf(dg.pixelPx, dg.sharpen, dg.chromaNoise, dg.blocking) else floatArrayOf(0f, 0f, 0f, 0f)
         m["uDust"] = floatArrayOf(p.dust.coerceIn(0f, 1f))
         m["uVig"] = floatArrayOf(p.vignetteStrength, p.vignetteSoftness)
-        m["uGrain"] = floatArrayOf(p.grainAmount, p.grainSizePx, p.grainChroma)
+        m["uGrain"] = floatArrayOf(p.grainAmount, p.grainSizePx, if (p.monochrome) 0f else 1f)
+        m["uMono"] = floatArrayOf(if (p.monochrome) 1f else 0f)
         m["uStrength"] = floatArrayOf(FilmMath.clampStrength(p.strength))
         return m
     }

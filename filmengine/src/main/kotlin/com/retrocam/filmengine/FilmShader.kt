@@ -106,6 +106,7 @@ uniform vec4 uVideo;          // analogue tape: chroma bleed px, luma softness p
 uniform vec4 uDigital;        // early digital: sensor pixel px, sharpening, chroma noise, JPEG blocking (x 0 = off)
 uniform float uDust;          // specks, hairs, scratches
 uniform vec2 uVig;            // strength, softness
+uniform float uMono;          // 1 = black-and-white film
 uniform vec3 uGrain;          // amount, size px at reference, colour independence
 uniform float uStrength;      // 0..1 filter strength (1 = full film look, 0 = untouched input)
 
@@ -229,6 +230,13 @@ vec3 flareLayer(vec2 p) {
         outc += vec3(0.45, 0.65, 1.0) * exp(-perp * perp) * exp(-abs(d0.x) / 0.30) * 0.35;
     }
     return clamp(outc * uFlare.y, 0.0, 1.0);
+}
+
+// Colour the film gives to extra light, at the strength of that light (so dark tones of the table add no haze).
+vec3 onFilm(vec3 light) {
+    float peak = max(light.r, max(light.g, light.b));
+    if (peak < 1e-4) return vec3(0.0);
+    return texture(uLut, (light / peak * (uLutSize - 1.0) + 0.5) / uLutSize).rgb * peak;
 }
 
 // ---- light leak: stray light exposing the roll through its edge ----
@@ -465,23 +473,21 @@ void main() {
         float own = smoothstep(0.7, 1.0, dot(c, LUMA));
         vec3 glow = uHalTint * (hal / max(hw, 1e-5) * uHalStrength * ${FilmMath.HAL_GAIN} * (1.0 - 0.75 * own));
         // The film sees this light too: grade its colour, so it is grey on black-and-white film and red on redscale.
-        blo /= max(blw, 1e-5);
-        float peak = max(blo.r, max(blo.g, blo.b));
-        if (peak > 1e-4) {
-            glow += texture(uLut, (blo / peak * (uLutSize - 1.0) + 0.5) / uLutSize).rgb * (peak * uBloom * ${FilmMath.BLOOM_GAIN});
-        }
+        glow += onFilm(blo / max(blw, 1e-5)) * (uBloom * ${FilmMath.BLOOM_GAIN});
         c = 1.0 - (1.0 - c) * (1.0 - clamp(glow, 0.0, 1.0));
     }
 
     // 9. Flare
     if (uFlare.x > 0.5 && uFlare.y > 0.0) {
         vec3 fl = flareLayer(p);
+        if (uMono > 0.5) fl = onFilm(fl);
         c = 1.0 - (1.0 - c) * (1.0 - fl);
     }
 
     // 10. Light leak
     if (uLeak.x > 0.0) {
         vec3 lk = leakLayer(p, asp);
+        if (uMono > 0.5) lk = onFilm(lk);
         c = 1.0 - (1.0 - c) * (1.0 - lk);
     }
 
