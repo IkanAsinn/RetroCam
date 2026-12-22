@@ -96,7 +96,7 @@ class ScreenshotTool {
                             photo?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
                             overlay()
                         }
-                        if (effects) EffectsPanel(settings.toggles, 80, {}, {}, {}, {}, {}, Modifier.align(Alignment.BottomCenter).padding(6.dp))
+                        if (effects) EffectsPanel(settings.toggles, 80, {}, {}, {}, p.dust > 0f, {}, {}, {}, Modifier.align(Alignment.BottomCenter).padding(6.dp))
                     }
                     ZoomChips(listOf(0.6f, 1f, 2f).map { ZoomStop(it, if (it == 0.6f) ".6x" else "${it.toInt()}x") }, 1, { 0f }, {}, ratio = RatioChip("4:3", false), exposure = ExposureChip("±0", false))
                     BodyKeys(state, { 0f }, BodyKeyActions({}, {}, {}, {}, {}, {}), Modifier.padding(horizontal = 6.dp))
@@ -140,11 +140,19 @@ class ScreenshotTool {
         save("small")
     }
 
+    @Config(qualifiers = "w320dp-h640dp-xhdpi")
+    @Test fun smallPhoneEffects() {
+        assumeTrue(out != null)
+        show { Screen(index("mono_snap"), effects = true) }
+        rule.waitForIdle()
+        save("small_effects")
+    }
+
     @Test fun digital() = shoot("digicam_ccd")
 
     @Test fun effects() {
         assumeTrue(out != null)
-        show { Screen(index("street_400"), effects = true) }
+        show { Screen(index("gold_snap"), effects = true) }
         rule.waitForIdle()
         save("effects")
     }

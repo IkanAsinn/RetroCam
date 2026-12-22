@@ -153,6 +153,7 @@ Priority: P0 = must ship in v1.0, P1 = should ship in v1.0, P2 = later.
 | F5 | Grain: Off / Low / Normal / High, scaled per camera type. Luminance-dependent (stronger in shadows), new pattern every shot. | P0 |
 | F6 | Lens flare: Off / Auto (added when a bright highlight is detected) / Always. | P1 |
 | F7 | Light leaks: Off / Subtle / Strong; random position and colour per shot. | P1 |
+| F7b | Dust and scratches: Off / In photo (default), on camera types that have them; random per shot. Never shown in the viewfinder, where specks look like dead pixels. | P1 |
 | F8 | Date stamp: Off by default; classic orange 7-segment date in the bottom-right; format options 'YY MM DD and DD MM 'YY. | P1 |
 | F9 | Portrait and landscape: photo orientation follows the phone; controls rotate in place. | P0 |
 | F10 | Front and back camera switch. | P0 |
@@ -197,7 +198,7 @@ Screen zones (portrait; landscape mirrors to the short edge)
 | Housing | The whole screen is the body of the selected camera: its material, colour, top and bottom plates, shutter button and display follow the camera type |
 | Display | LCD with camera name, ratio, EV, active effects and a frame counter (1 to 36, then a new roll). Tap opens the camera shelf |
 | Key row | Flash (Off / Auto / On), film flash, timer, date, effects, menu: labelled keys with a lamp that shows what is on; at least 48 dp each on a 320 dp screen |
-| Effects panel | Grain, flare, leaks and strength, each chosen directly; closes 9 s after the last touch |
+| Effects panel | Grain, flare, leaks, dust and strength, each chosen directly; closes 9 s after the last touch |
 | Camera shelf | Sheet with all cameras by family, each with its picture and a one-line description |
 | Capture animation | Shutter over the finder (leaf, curtain, rotary, sensor blink or tape glitch), then a print slides out, develops when the photo is ready and drops into the tray. Never blocks the next shot; can be switched off |
 | Viewfinder | Live filtered preview in a fixed 3:4 box, with a crop mask for 3:2, 16:9 and 1:1 (square types); tap to focus (focus ring with a vertical exposure slider and an AE/AF lock padlock, fading after about 3 s unless locked); long press to focus and lock; vertical drag with the ring showing adjusts exposure; "AE/AF LOCK" pill top-left while locked; pinch to zoom; swipe left/right to change camera type |

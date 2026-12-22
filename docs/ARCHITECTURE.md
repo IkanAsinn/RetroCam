@@ -181,7 +181,7 @@ enum class FlareStyleSpec { NONE, WARM, RAINBOW, RANDOM }
 // CardSpec(body: CardBody, bodyColor: "#RRGGBB", accentColor: "#RRGGBB")
 enum class CardBody { DISPOSABLE, COMPACT, INSTANT, TOY }
 
-data class EffectToggles(val grain: GrainLevel, val flare: FlareMode, val leaks: LeakMode)
+data class EffectToggles(val grain: GrainLevel, val flare: FlareMode, val leaks: LeakMode, val dust: Boolean = true)
 
 class ProfileRepository(context: android.content.Context) {
     fun all(includeUnreleased: Boolean = false): List<CameraProfile>  // v1.0 only by default, PRD order

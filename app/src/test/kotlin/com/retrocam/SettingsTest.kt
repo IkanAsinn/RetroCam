@@ -49,7 +49,7 @@ class SettingsTest {
         val s = Settings(
             cameraId = "gold_snap", flash = FlashMode.ON, grain = GrainLevel.HIGH, flare = FlareMode.ALWAYS,
             leaks = LeakMode.STRONG, dateStamp = true, dateFormat = DateStampFormat.DD_MM_YY, timer = TimerSetting.TEN,
-            shutterSound = false, exifLocation = true, zoomUnlocked = true, facing = Facing.FRONT, frameOption = false, mirrorFront = true,
+            shutterSound = false, exifLocation = true, zoomUnlocked = true, facing = Facing.FRONT, frameOption = false, mirrorFront = true, dust = false,
         )
         val prefs = mutablePreferencesOf().also { it.writeSettings(s) }
         assertEquals(s, prefs.toSettings())
