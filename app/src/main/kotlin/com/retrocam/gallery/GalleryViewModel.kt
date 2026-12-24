@@ -19,7 +19,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 data class GalleryState(
     val loading: Boolean = true,
@@ -44,6 +47,7 @@ class GalleryViewModel(private val library: PhotoLibrary) : ViewModel() {
     private val messages = Channel<Int>(Channel.BUFFERED)
     val messageRes: Flow<Int> = messages.receiveAsFlow()
 
+    private val reloading = Mutex()
     private var pendingConsent: List<Uri> = emptyList()
 
     init {
@@ -52,7 +56,8 @@ class GalleryViewModel(private val library: PhotoLibrary) : ViewModel() {
         }
     }
 
-    private suspend fun reload() {
+    // One at a time: a listing that started earlier must never land on top of a newer one.
+    private suspend fun reload() = reloading.withLock {
         try {
             val photos = library.list()
             _state.update { s ->
@@ -72,9 +77,12 @@ class GalleryViewModel(private val library: PhotoLibrary) : ViewModel() {
         }
     }
 
-    /** Called each time the gallery opens, in case photos changed while it was closed. */
-    fun refresh() {
-        viewModelScope.launch { reload() }
+    /** Runs while the gallery is on screen: loads once, in case photos changed while it was closed, then follows the system's index. */
+    suspend fun follow() {
+        library.systemChanges.collect {
+            reload()
+            delay(SETTLE_MS) // a save touches the index several times
+        }
     }
 
     // ---------------------------------------------------------------- selection
@@ -140,6 +148,7 @@ class GalleryViewModel(private val library: PhotoLibrary) : ViewModel() {
 
     companion object {
         private const val TAG = "GalleryViewModel"
+        private const val SETTLE_MS = 300L
 
         fun factory(container: AppContainer): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")

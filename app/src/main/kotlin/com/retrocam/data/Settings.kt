@@ -33,6 +33,8 @@ data class Settings(
     val ratio: PhotoRatio = PhotoRatio.R4_3,   // applies to FULL-format cameras only; remembered for fixed-format ones
     val mirrorFront: Boolean = false,          // save front-camera photos mirrored like the viewfinder
     val captureAnimation: Boolean = true,      // shutter blades and the print after a photo
+    val grid: Boolean = false,                 // rule-of-thirds lines in the viewfinder, never in the photo
+    val level: Boolean = false,                // line that shows whether the phone is held straight
     val shotCount: Int = 0,                    // photos taken so far; drives the frame counter
     val strengthPercent: Map<String, Int> = emptyMap(), // profile id -> filter strength percent; missing = 100
 ) {

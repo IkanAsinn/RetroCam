@@ -328,6 +328,8 @@ class CameraViewModel(private val container: AppContainer) : ViewModel() {
     fun setFlare(mode: FlareMode) = update { it.copy(flare = mode) }
     fun setLeaks(mode: LeakMode) = update { it.copy(leaks = mode) }
     fun setDust(on: Boolean) = update { it.copy(dust = on) }
+    fun setGrid(on: Boolean) = update { it.copy(grid = on) }
+    fun setLevel(on: Boolean) = update { it.copy(level = on) }
     fun toggleDateStamp() = update { it.copy(dateStamp = !it.dateStamp) }
     fun cycleTimer() = update { it.copy(timer = it.timer.cycleNext()) }
     fun setShutterSound(on: Boolean) = update { it.copy(shutterSound = on) }

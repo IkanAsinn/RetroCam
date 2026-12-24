@@ -1,5 +1,8 @@
 package com.retrocam.gallery
 
+import androidx.compose.runtime.SideEffect
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
@@ -99,9 +102,12 @@ import com.retrocam.ui.sharePhoto
 import com.retrocam.ui.theme.RetroColors
 import kotlinx.coroutines.launch
 
-/** Full-screen RetroCam gallery: grid of every saved photo, swipeable viewer, share / delete / open in Photos. */
+/**
+ * Full-screen RetroCam gallery: grid of every saved photo, swipeable viewer, share / delete / open in Photos.
+ * [developing] photos are still being processed: each has a blank frame at the start that gives way to the photo.
+ */
 @Composable
-fun GalleryScreen(viewModel: GalleryViewModel, library: PhotoLibrary, onClose: () -> Unit) {
+fun GalleryScreen(viewModel: GalleryViewModel, library: PhotoLibrary, developing: Int = 0, onClose: () -> Unit) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -114,7 +120,7 @@ fun GalleryScreen(viewModel: GalleryViewModel, library: PhotoLibrary, onClose: (
         }
     }
 
-    LaunchedEffect(viewModel) { viewModel.refresh() }
+    LaunchedEffect(viewModel) { viewModel.follow() }
     LaunchedEffect(viewModel) {
         viewModel.messageRes.collect {
             snackbar.currentSnackbarData?.dismiss()
@@ -154,7 +160,7 @@ fun GalleryScreen(viewModel: GalleryViewModel, library: PhotoLibrary, onClose: (
                 onDelete = viewModel::askDelete,
             )
         } else {
-            Grid(state, library, viewModel, onClose)
+            Grid(state, developing, library, viewModel, onClose)
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 72.dp))
     }
@@ -181,7 +187,17 @@ fun GalleryScreen(viewModel: GalleryViewModel, library: PhotoLibrary, onClose: (
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun Grid(state: GalleryState, library: PhotoLibrary, viewModel: GalleryViewModel, onClose: () -> Unit) {
+private fun Grid(state: GalleryState, developing: Int, library: PhotoLibrary, viewModel: GalleryViewModel, onClose: () -> Unit) {
+    val gridState = rememberLazyGridState()
+    // The grid holds on to the photo at its top, so new ones would slip in above the screen. Follow them unless scrolled away.
+    val head = state.photos.firstOrNull()?.id to developing
+    val seen = remember { arrayOf(head) }
+    SideEffect {
+        if (seen[0] != head) {
+            seen[0] = head
+            if (gridState.firstVisibleItemIndex < FRAMES_PER_STRIP) gridState.requestScrollToItem(0)
+        }
+    }
     val selecting = state.selection.active
     Column(Modifier.fillMaxSize()) {
         Row(
@@ -220,7 +236,7 @@ private fun Grid(state: GalleryState, library: PhotoLibrary, viewModel: GalleryV
                         modifier = Modifier.semantics { contentDescription = label },
                     )
                 }
-                state.photos.isEmpty() -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                state.photos.isEmpty() && developing == 0 -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(Icons.Outlined.PhotoLibrary, null, tint = RetroColors.Cream.copy(alpha = 0.5f), modifier = Modifier.size(48.dp))
                     Spacer(Modifier.height(12.dp))
                     Text(stringResource(R.string.gallery_empty), color = RetroColors.Cream, style = MaterialTheme.typography.titleMedium)
@@ -232,11 +248,25 @@ private fun Grid(state: GalleryState, library: PhotoLibrary, viewModel: GalleryV
                     )
                 }
                 else -> LazyVerticalGrid(
+                    state = gridState,
                     columns = GridCells.Fixed(FRAMES_PER_STRIP),
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(top = 6.dp, bottom = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    items(developing, key = { "developing-$it" }) {
+                        val label = stringResource(R.string.print_developing)
+                        FilmFrame("", false, Modifier.semantics(mergeDescendants = true) { contentDescription = label }) {
+                            Column(
+                                Modifier.fillMaxSize(),
+                                verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                CircularProgressIndicator(Modifier.size(22.dp), color = RetroColors.Amber, strokeWidth = 2.dp)
+                                EngravedText(label, size = 11.sp, color = RetroColors.Cream)
+                            }
+                        }
+                    }
                     itemsIndexed(state.photos, key = { _, p -> p.id }) { index, photo ->
                         val selected = photo.id in state.selection.ids
                         val desc = stringResource(
@@ -244,7 +274,7 @@ private fun Grid(state: GalleryState, library: PhotoLibrary, viewModel: GalleryV
                             index + 1, state.photos.size,
                         )
                         FilmFrame(
-                            index, selected,
+                            "${index + 1}", selected,
                             Modifier
                                 .combinedClickable(
                                     role = Role.Button,
@@ -262,11 +292,11 @@ private fun Grid(state: GalleryState, library: PhotoLibrary, viewModel: GalleryV
 
 /** One frame of a negative strip: perforations, the photo, its number on the edge, and a grease-pencil tick when selected. */
 @Composable
-internal fun FilmFrame(index: Int, selected: Boolean, modifier: Modifier = Modifier, photo: @Composable () -> Unit) {
+internal fun FilmFrame(number: String, selected: Boolean, modifier: Modifier = Modifier, photo: @Composable () -> Unit) {
     Box(modifier.aspectRatio(0.80f).drawBehind { filmBase() }) {
         Box(Modifier.fillMaxSize().padding(horizontal = 3.dp, vertical = FILM_EDGE).background(Color(0xFF2A211B))) { photo() }
         Text(
-            "${index + 1}", color = RetroColors.Amber.copy(alpha = 0.9f), fontFamily = Fonts.Barlow, fontSize = 8.sp, lineHeight = 8.sp,
+            number, color = RetroColors.Amber.copy(alpha = 0.9f), fontFamily = Fonts.Barlow, fontSize = 8.sp, lineHeight = 8.sp,
             modifier = Modifier.align(Alignment.BottomStart).padding(start = 5.dp),
         )
         if (selected) {

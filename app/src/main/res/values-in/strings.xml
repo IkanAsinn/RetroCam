@@ -43,6 +43,10 @@
     <string name="cd_switch_camera">Ganti kamera depan atau belakang</string>
     <string name="cd_saving">Menyimpan foto</string>
     <string name="settings_title">Pengaturan</string>
+    <string name="settings_grid">Garis grid</string>
+    <string name="settings_grid_desc">Garis sepertiga di jendela bidik untuk membantu komposisi. Tidak ikut ke foto.</string>
+    <string name="settings_level">Garis level</string>
+    <string name="settings_level_desc">Garis di jendela bidik yang berubah kuning saat HP sudah lurus.</string>
     <string name="settings_shutter_sound">Suara kamera</string>
     <string name="settings_shutter_sound_desc">Bunyi klik, lalu suara foto keluar</string>
     <string name="settings_date_format">Format cap tanggal</string>

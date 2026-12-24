@@ -4,6 +4,7 @@ import android.app.RecoverableSecurityException
 import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.Context
+import android.database.ContentObserver
 import android.content.IntentSender
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -16,6 +17,10 @@ import android.util.Size
 import com.retrocam.logic.GalleryLogic
 import com.retrocam.logic.LibraryPhoto
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -48,6 +53,18 @@ class PhotoLibrary(context: Context) {
     val changes: StateFlow<Int> = _changes
 
     fun notifyChanged() = _changes.update { it + 1 }
+
+    /** Emits once when collection starts (already listening, so nothing slips by), then when the system's photo index changes, also by other apps or a little after our own save. */
+    val systemChanges: Flow<Unit> = callbackFlow {
+        val observer = object : ContentObserver(null) {
+            override fun onChange(selfChange: Boolean) {
+                trySend(Unit)
+            }
+        }
+        resolver.registerContentObserver(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, true, observer)
+        trySend(Unit)
+        awaitClose { resolver.unregisterContentObserver(observer) }
+    }.conflate()
 
     private val thumbCache = object : LruCache<String, Bitmap>(
         (Runtime.getRuntime().maxMemory() / 16L).coerceAtMost(48L * 1024 * 1024).toInt(),
