@@ -41,6 +41,8 @@ import com.retrocam.filmengine.PhotoRatio
 import com.retrocam.ui.theme.RetroColors
 
 class SettingsActions(
+    val onGrid: (Boolean) -> Unit,
+    val onLevel: (Boolean) -> Unit,
     val onShutterSound: (Boolean) -> Unit,
     val onDateFormat: (DateStampFormat) -> Unit,
     val onRatio: (PhotoRatio) -> Unit,
@@ -90,6 +92,8 @@ internal fun SettingsContent(settings: Settings, versionName: String, actions: S
     ) {
         Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 8.dp))
 
+        SwitchRow(R.string.settings_grid, R.string.settings_grid_desc, settings.grid, actions.onGrid)
+        SwitchRow(R.string.settings_level, R.string.settings_level_desc, settings.level, actions.onLevel)
         SwitchRow(R.string.settings_shutter_sound, R.string.settings_shutter_sound_desc, settings.shutterSound, actions.onShutterSound)
         SwitchRow(R.string.settings_capture_animation, R.string.settings_capture_animation_desc, settings.captureAnimation, actions.onCaptureAnimation)
 

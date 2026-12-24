@@ -54,6 +54,10 @@
 
     <!-- Settings sheet -->
     <string name="settings_title">Settings</string>
+    <string name="settings_grid">Grid lines</string>
+    <string name="settings_grid_desc">Thirds in the viewfinder to help you compose. Never in the photo.</string>
+    <string name="settings_level">Level</string>
+    <string name="settings_level_desc">A line in the viewfinder that turns amber when the phone is straight.</string>
     <string name="settings_shutter_sound">Camera sound</string>
     <string name="settings_shutter_sound_desc">The click, then the print coming out</string>
     <string name="settings_date_format">Date stamp format</string>

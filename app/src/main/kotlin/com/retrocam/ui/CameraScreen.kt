@@ -262,7 +262,7 @@ fun CameraScreen(
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         if (showGallery) {
-            GalleryScreen(galleryViewModel, photoLibrary, onClose = { showGallery = false })
+            GalleryScreen(galleryViewModel, photoLibrary, developing = state.saving, onClose = { showGallery = false })
         } else {
             CameraBody(
                 skin = skin,
@@ -314,6 +314,8 @@ fun CameraScreen(
                             exposureIndex = camera?.exposureIndex ?: 0,
                             lockEnabled = camera != null &&
                                 FocusRingLogic.lockAllowed(state.settings.flash, camera.facing, camera.hasFlashUnit),
+                            grid = state.settings.grid,
+                            level = state.settings.level,
                             ringResetKey = selected?.id to camera?.facing,
                         )
                         ShutterOverlay(shutter, skin.shutter, Modifier.fillMaxSize())
@@ -420,6 +422,8 @@ fun CameraScreen(
         // object each time would re-run the whole sheet content for nothing while the user is dragging it.
         val settingsActions = remember(viewModel, context, crashLogger, locationLauncher, hasLocationPermission) {
             SettingsActions(
+                onGrid = viewModel::setGrid,
+                onLevel = viewModel::setLevel,
                 onShutterSound = viewModel::setShutterSound,
                 onDateFormat = viewModel::setDateFormat,
                 onFrameOption = viewModel::setFrameOption,

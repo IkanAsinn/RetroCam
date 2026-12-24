@@ -29,6 +29,8 @@ class SettingsTest {
         assertFalse("EXIF location must be opt-in", s.exifLocation)
         assertFalse(s.zoomUnlocked)
         assertFalse("mirror must keep today's behaviour by default", s.mirrorFront)
+        assertFalse(s.grid)
+        assertFalse(s.level)
         assertTrue(s.shutterSound)
         assertTrue(s.frameOption)
         assertEquals(TimerSetting.OFF, s.timer)
@@ -49,7 +51,7 @@ class SettingsTest {
         val s = Settings(
             cameraId = "gold_snap", flash = FlashMode.ON, grain = GrainLevel.HIGH, flare = FlareMode.ALWAYS,
             leaks = LeakMode.STRONG, dateStamp = true, dateFormat = DateStampFormat.DD_MM_YY, timer = TimerSetting.TEN,
-            shutterSound = false, exifLocation = true, zoomUnlocked = true, facing = Facing.FRONT, frameOption = false, mirrorFront = true, dust = false,
+            shutterSound = false, exifLocation = true, zoomUnlocked = true, facing = Facing.FRONT, frameOption = false, mirrorFront = true, dust = false, grid = true, level = true,
         )
         val prefs = mutablePreferencesOf().also { it.writeSettings(s) }
         assertEquals(s, prefs.toSettings())

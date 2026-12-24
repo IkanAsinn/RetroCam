@@ -107,6 +107,8 @@ fun Viewfinder(
     exposure: ExposureInfo = ExposureInfo.UNSUPPORTED,
     exposureIndex: Int = 0,
     lockEnabled: Boolean = true,
+    grid: Boolean = false,
+    level: Boolean = false,
     /** Changing this (camera type, facing) forgets the focus point. */
     ringResetKey: Any? = null,
 ) {
@@ -291,6 +293,9 @@ fun Viewfinder(
                 modifier = stampModifier,
             )
         }
+
+        if (grid) GridLines(halfFrameGuide, visibleModifier)
+        if (level) LevelLine(rememberLevelAngle(), visibleModifier)
 
         // Crop mask and half-frame guide.
         Canvas(Modifier.fillMaxSize()) {

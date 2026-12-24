@@ -150,6 +150,23 @@ class ScreenshotTool {
 
     @Test fun digital() = shoot("digicam_ccd")
 
+    private fun guides(name: String, id: String, angle: Float) {
+        assumeTrue(out != null)
+        show {
+            Screen(index(id), overlay = {
+                GridLines(id == "half_frame", Modifier.fillMaxSize())
+                LevelLine(androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(angle) }, Modifier.fillMaxSize())
+            })
+        }
+        rule.waitForIdle()
+        save(name)
+    }
+
+    @Test fun guidesTilted() = guides("guides_tilted", "gold_snap", 4f)
+    @Test fun guidesLevel() = guides("guides_level", "gold_snap", 0.2f)
+    @Test fun guidesLandscape() = guides("guides_landscape", "gold_snap", 86f)
+    @Test fun guidesHalf() = guides("guides_half", "half_frame", -5f)
+
     @Test fun effects() {
         assumeTrue(out != null)
         show { Screen(index("gold_snap"), effects = true) }
@@ -172,7 +189,7 @@ class ScreenshotTool {
                     repeat(4) { r ->
                         Row {
                             repeat(3) { c ->
-                                FilmFrame(r * 3 + c, r == 1 && c == 1, Modifier.weight(1f)) {
+                                FilmFrame("${r * 3 + c + 1}", r == 1 && c == 1, Modifier.weight(1f)) {
                                     photo?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
                                 }
                             }
@@ -187,7 +204,7 @@ class ScreenshotTool {
 
     @Test fun settingsSheet() {
         assumeTrue(out != null)
-        show { RetroCamTheme { SettingsContent(Settings(), "1.0", SettingsActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}), Modifier.fillMaxSize()) } }
+        show { RetroCamTheme { SettingsContent(Settings(), "1.0", SettingsActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}), Modifier.fillMaxSize()) } }
         rule.waitForIdle()
         save("settings")
     }

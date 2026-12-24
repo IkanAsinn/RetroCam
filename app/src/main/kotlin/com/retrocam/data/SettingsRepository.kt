@@ -35,6 +35,8 @@ private object Keys {
     val ratio = stringPreferencesKey("photo_ratio")
     val mirrorFront = booleanPreferencesKey("mirror_front")
     val captureAnimation = booleanPreferencesKey("capture_animation")
+    val grid = booleanPreferencesKey("grid")
+    val level = booleanPreferencesKey("level")
     val shotCount = intPreferencesKey("shot_count")
     val strengthPercent = stringPreferencesKey("strength_pct")
 }
@@ -68,6 +70,8 @@ fun Preferences.toSettings(): Settings {
         ratio = enumOr(Keys.ratio, PhotoRatio.R4_3),
         mirrorFront = this[Keys.mirrorFront] ?: d.mirrorFront,
         captureAnimation = this[Keys.captureAnimation] ?: d.captureAnimation,
+        grid = this[Keys.grid] ?: d.grid,
+        level = this[Keys.level] ?: d.level,
         shotCount = (this[Keys.shotCount] ?: d.shotCount).coerceAtLeast(0),
         strengthPercent = StrengthMath.decode(this[Keys.strengthPercent]),
     )
@@ -93,6 +97,8 @@ fun MutablePreferences.writeSettings(s: Settings) {
     this[Keys.ratio] = s.ratio.name
     this[Keys.mirrorFront] = s.mirrorFront
     this[Keys.captureAnimation] = s.captureAnimation
+    this[Keys.grid] = s.grid
+    this[Keys.level] = s.level
     this[Keys.shotCount] = s.shotCount
     val strengths = StrengthMath.encode(s.strengthPercent)
     if (strengths.isEmpty()) remove(Keys.strengthPercent) else this[Keys.strengthPercent] = strengths
